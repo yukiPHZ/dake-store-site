@@ -59,11 +59,10 @@ assert.equal(isPublicProduct(downloadOnly), false);
 assert.equal(isPublicProduct(missingLink), false);
 
 const publicGeneratedItems = generated.items.filter(isPublicProduct);
-assert.ok(publicGeneratedItems.length > 0);
+assert.equal(publicGeneratedItems.length, 49);
 assert.ok(publicGeneratedItems.every((item) => item.status === "available"));
 assert.ok(publicGeneratedItems.every((item) => item.payment_status === "stripe_ready"));
 assert.ok(publicGeneratedItems.every((item) => Boolean(item.stripe_payment_link)));
-assert.ok(generated.items.some((item) => item.payment_status !== "stripe_ready"));
 
 state.products = [stripeReady, boothOnly, preparing, downloadOnly, missingLink].filter(isPublicProduct);
 assert.equal(findProduct("stripe-ready"), stripeReady);
@@ -85,7 +84,7 @@ assert.equal(purchaseAction(boothOnly), "");
 const card = productCard(stripeReady);
 assert.doesNotMatch(card, /Stripe対応|payment-pill|BOOTHで見る|取得する/);
 
-assert.equal(generated.items.length, 47);
+assert.equal(generated.items.length, 49);
 
 const discontinuedIds = [
   "DAKE_Pack_Memo",

@@ -152,11 +152,11 @@ test("unknown, discontinued, and manual-delivery items are rejected", async () =
   }
 });
 
-test("all 47 catalog products (including continuing Packs and supporter edition) are allowlisted for private R2 delivery", async () => {
+test("all 49 catalog products (including continuing Packs, Wave 2 apps, and supporter edition) are allowlisted for private R2 delivery", async () => {
   const catalog = JSON.parse(
     await readFile(new URL("../public/assets/data/store_products.generated.json", import.meta.url), "utf8"),
   );
-  assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 47);
+  assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 49);
   for (const item of catalog.items) {
     const entry = DESKTOP_DELIVERIES[item.id];
     assert.ok(entry, `Missing DESKTOP_DELIVERIES entry for ${item.id}`);
@@ -164,7 +164,7 @@ test("all 47 catalog products (including continuing Packs and supporter edition)
     assert.equal(entry.fileName, `${item.id}.zip`);
   }
 
-  for (const itemId of ["DAKE_Pack_Document", "DAKE_Pack_Mail", "SHIMARISU_Pack", "dake_pdf_merge"]) {
+  for (const itemId of ["DAKE_Pack_Document", "DAKE_Pack_Mail", "SHIMARISU_Pack", "dake_pdf_merge", "dake_folder_overviewrename", "dake_pdf_insert"]) {
     const stripe = stripeFetch({
       sessionValue: session({ metadata: { dake_item_id: itemId } }),
       paymentLinkValue: paymentLink({

@@ -66,6 +66,11 @@ export const DESKTOP_DELIVERIES = Object.freeze({
     objectKey: "desktop/dake_folder_list/current.zip",
     fileName: "dake_folder_list.zip",
   }),
+  "dake_folder_overviewrename": Object.freeze({
+    title: "Dake名前フォルダ中身見ながら変更",
+    objectKey: "desktop/dake_folder_overviewrename/current.zip",
+    fileName: "dake_folder_overviewrename.zip",
+  }),
   "dake_image_heictojpg": Object.freeze({
     title: "HEIC→JPG変換",
     objectKey: "desktop/dake_image_heictojpg/current.zip",
@@ -120,6 +125,11 @@ export const DESKTOP_DELIVERIES = Object.freeze({
     title: "DakePDF抽出",
     objectKey: "desktop/dake_pdf_extract/current.zip",
     fileName: "dake_pdf_extract.zip",
+  }),
+  "dake_pdf_insert": Object.freeze({
+    title: "DakePDF差し込み",
+    objectKey: "desktop/dake_pdf_insert/current.zip",
+    fileName: "dake_pdf_insert.zip",
   }),
   "dake_pdf_lookhere": Object.freeze({
     title: "DakePDFここ見て",
