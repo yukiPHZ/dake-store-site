@@ -18,12 +18,22 @@
     </header>
 
     <main>
-      <section class="toolbar" aria-label="Product filters">
-        <button class="filter-button is-active" type="button" data-filter="all">すべて</button>
-        <button class="filter-button" type="button" data-filter="app">アプリ</button>
-        <button class="filter-button" type="button" data-filter="pack">Pack</button>
-        <button class="filter-button" type="button" data-filter="shimarisu_pack">SHIMARISU</button>
-      </section>
+      <div class="catalog-controls">
+        <label class="search-wrap" for="store-search">
+          <span class="sr-only">アプリ名や用途で検索</span>
+          <input id="store-search" class="store-search-input" type="search" placeholder="アプリ名・用途で検索（例：PDF、差し込み、リネーム、メール）" autocomplete="off">
+        </label>
+        <section class="toolbar" aria-label="Product filters">
+          <button class="filter-button is-active" type="button" data-category="all">すべて</button>
+          <button class="filter-button" type="button" data-category="pack">パック</button>
+          <button class="filter-button" type="button" data-category="pdf">PDF</button>
+          <button class="filter-button" type="button" data-category="docs">フォルダ・書類</button>
+          <button class="filter-button" type="button" data-category="image">画像</button>
+          <button class="filter-button" type="button" data-category="mail">メール</button>
+          <button class="filter-button" type="button" data-category="realestate">不動産・計算</button>
+          <button class="filter-button" type="button" data-category="memo">メモ・補助</button>
+        </section>
+      </div>
       <section aria-live="polite">
         <div id="store-status" class="status-line">商品を読み込んでいます。</div>
         <div id="product-grid" class="product-grid"></div>
@@ -44,11 +54,11 @@
         <a href="/terms/">利用規約</a>
       </nav>
     </footer>
-    <script src="/assets/market-observer/generated/runtime-package.js?v=20260724-1"></script>
-    <script src="/assets/market-observer/market-observer.js?v=20260724-1"></script>
-    <script src="/assets/market-observer/consent-banner.js?v=20260724-1"></script>
-    <script src="/assets/market-observer/dake-store.config.js?v=20260724-1"></script>
-    <script src="/assets/js/market-observer-dake-store.js?v=20260724-1"></script>
-    <script src="/assets/js/store.js?v=p1-stripe-ready"></script>
+    <script src="/assets/market-observer/generated/runtime-package.js?v=20261129-1"></script>
+    <script src="/assets/market-observer/market-observer.js?v=20261129-1"></script>
+    <script src="/assets/market-observer/consent-banner.js?v=20261129-1"></script>
+    <script src="/assets/market-observer/dake-store.config.js?v=20261129-1"></script>
+    <script src="/assets/js/market-observer-dake-store.js?v=20261129-1"></script>
+    <script src="/assets/js/store.js?v=20261129-1"></script>
   </body>
 </html>

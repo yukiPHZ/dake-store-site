@@ -1,10 +1,72 @@
 const DATA_URL = "/assets/data/store_products.generated.json";
 const APPS_DATA_URL = "/assets/data/apps.generated.json";
+const SUPPORT_EMAIL = "contact@peakheadz.com";
+
+const PACK_META = {
+  DAKE_Pack_Document: {
+    order: 0,
+    badge: "10本収録・2,020円お得",
+    summary: "PDF結合・差し込み・並べ替え・分割・圧縮・俯瞰リネーム・フォルダ整理など10本を収録（単体合計5,000円相当）。",
+  },
+  SHIMARISU_Pack: {
+    order: 1,
+    badge: "本体＋連携6本",
+    summary: "PDFや画像を入れるだけで次の一手を提案する判断窓「しまりすくん」本体と、連携DAKE 6本を収録。",
+  },
+  DAKE_Pack_Mail: {
+    order: 2,
+    badge: "3本収録・520円お得",
+    summary: "Outlookメール抽出・アドレス整形・CSVから個別下書き作成の3本を収録（単体合計1,500円相当）。",
+  },
+};
+
+const FEATURED_APP_ORDER = [
+  "dake_pdf_insert",
+  "dake_folder_overviewrename",
+  "dake_pdf_overview_rename",
+  "dake_pdf_reorder",
+  "dake_pdf_splitselect",
+  "dake_pdf_compress",
+  "dake_pdf_extract",
+  "dake_pdf_rename",
+  "dake_pdf_splitone",
+  "dake_pdf_toimages",
+  "dake_image_topdf",
+  "dake_image_resize",
+  "DAKE_Image_PasteA4",
+  "dake_pdf_merge",
+  "dake_pdf_viewer",
+  "dake_pdf_crop",
+  "dake_pdf_marker",
+  "dake_pdf_lookhere",
+  "dake_pdf_checkstamp",
+  "DAKE_Image_BatchPDF",
+  "dake_folder_list",
+  "DAKE_Backup",
+  "dake_document_cover",
+  "dake_fax_cover",
+  "dake_mail_list",
+  "DAKE_Mail_Address_Format",
+  "DAKE_Mail_Draft",
+  "dake_mail_allstaff",
+];
+
+const BUNDLED_EXE_TO_ID = {
+  "dake_pdf_merge": "dake_pdf_merge",
+  "dakepdf_merge.exe": "dake_pdf_merge",
+  "dakepdf_compress.exe": "dake_pdf_compress",
+  "dakepdf_split_one.exe": "dake_pdf_splitone",
+  "dakepdf_toimages.exe": "dake_pdf_toimages",
+  "dakeimage_topdf.exe": "dake_image_topdf",
+  "dakeimage_resize.exe": "dake_image_resize",
+};
 
 const state = {
   products: [],
   apps: [],
   filteredType: "all",
+  filteredCategory: "all",
+  searchQuery: "",
   sourcePolicy: "",
   doNotEdit: false,
 };
@@ -130,6 +192,57 @@ const deliveryNotice = (product) => {
 const formatMultiline = (value, fallback = "未設定") =>
   escapeHtml(text(value, fallback)).replaceAll("\n", "<br>");
 
+const sourceFolder = (product) => {
+  const source = (product && product.source_original) || "";
+  const parts = source.replaceAll("\\", "/").split("/");
+  const originalIndex = parts.lastIndexOf("ORIGINAL.md");
+  if (originalIndex > 0) return parts[originalIndex - 1];
+  return "";
+};
+
+const normalizeKey = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .normalize("NFKC")
+    .replace(/[^a-z0-9]+/g, "");
+
+const resolveIncludedProduct = (entry) => {
+  if (!entry) return null;
+  const folder = String(entry.folder || "").replaceAll("`", "").trim();
+  const original = String(entry.original || "").replaceAll("`", "").trim();
+  const itemText = String(entry.item || entry.name || "").replaceAll("`", "").trim();
+  const exeBasename = itemText.split("/").pop().toLowerCase();
+
+  if (BUNDLED_EXE_TO_ID[exeBasename]) {
+    const byExe = state.products.find((p) => p.id === BUNDLED_EXE_TO_ID[exeBasename]);
+    if (byExe) return byExe;
+  }
+
+  return (
+    state.products.find((p) => {
+      if (p.type !== "app") return false;
+      if (original && p.source_original === original) return true;
+      if (folder && sourceFolder(p) === folder) return true;
+      if (itemText && (p.title === itemText || p.short_title === itemText)) return true;
+      return false;
+    }) || null
+  );
+};
+
+const packsContainingProduct = (product) => {
+  if (!product || product.type !== "app") return [];
+  return state.products
+    .filter(isPackProduct)
+    .filter((pack) => {
+      const items = Array.isArray(pack.included_items) ? pack.included_items : [];
+      return items.some((entry) => {
+        const matched = resolveIncludedProduct(entry);
+        return matched && matched.id === product.id;
+      });
+    })
+    .sort((a, b) => (PACK_META[a.id]?.order ?? 99) - (PACK_META[b.id]?.order ?? 99));
+};
+
 const includedItemsSection = (product) => {
   const items = Array.isArray(product && product.included_items) ? product.included_items : [];
   if (!items.length) return "";
@@ -138,7 +251,11 @@ const includedItemsSection = (product) => {
       const name = entry.item || entry.name || entry.folder || "";
       const role = entry.role || "";
       if (!name) return "";
-      return `<li><strong>${escapeHtml(name)}</strong>${role ? ` — ${escapeHtml(role)}` : ""}</li>`;
+      const linked = resolveIncludedProduct(entry);
+      const labelHtml = linked
+        ? `<a class="included-link" href="/product/?id=${encodeURIComponent(linked.id)}"><strong>${escapeHtml(name)}</strong></a>`
+        : `<strong>${escapeHtml(name)}</strong>`;
+      return `<li>${labelHtml}${role ? ` — ${escapeHtml(role)}` : ""}</li>`;
     })
     .filter(Boolean)
     .join("");
@@ -149,10 +266,122 @@ const includedItemsSection = (product) => {
   `;
 };
 
+const trustChecklistBox = () => `
+  <section class="trust-box" aria-label="購入前の安心ポイント">
+    <h3>ご購入前の安心ポイント</h3>
+    <ul>
+      <li><strong>Stripe安全決済・会員登録不要</strong> — クレジットカード等でそのまま購入でき、領収書メールが自動送付されます。</li>
+      <li><strong>決済直後にZIPを即時ダウンロード</strong> — 決済完了画面からすぐ取得でき、解凍してインストール不要で起動できます（買い切り・月額課金なし）。</li>
+      <li><strong>完全ローカル処理</strong> — 社外秘のPDFや画像・フォルダ内容を外部サーバーへ送信しません。</li>
+      <li><strong>初回起動時のWindows警告について</strong> — Windows SmartScreenが表示された場合は「詳細情報」→「実行」で起動できます。</li>
+      <li><strong>サポート窓口</strong> — ダウンロードや起動でお困りの際は <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> までご連絡ください。</li>
+    </ul>
+  </section>
+`;
+
+const containingPacksSection = (product) => {
+  const packs = packsContainingProduct(product);
+  if (!packs.length) return "";
+  const cards = packs
+    .map((pack) => {
+      const meta = PACK_META[pack.id] || {};
+      const badge = meta.badge ? `<span class="pill pack-badge">${escapeHtml(meta.badge)}</span>` : "";
+      const summary = meta.summary || text(pack.catch || pack.description, "");
+      return `
+        <div class="pack-upsell-item">
+          <div class="pack-upsell-head">
+            ${badge}
+            <strong>${escapeHtml(text(pack.title))}（${escapeHtml(yen(pack.price))}）</strong>
+          </div>
+          <p>${escapeHtml(summary)}</p>
+          <a class="action-link" href="/product/?id=${encodeURIComponent(pack.id)}">このアプリを含むお得なパックを見る</a>
+        </div>
+      `;
+    })
+    .join("");
+  return `
+    <section class="pack-upsell" aria-label="収録パックのご案内">
+      <h3>このアプリを含むお得なパックがあります</h3>
+      ${cards}
+    </section>
+  `;
+};
+
+const freeMergeNotice = (product) => {
+  if (!product || product.id !== "dake_pdf_merge") return "";
+  return `
+    <div class="supporter-notice">
+      <p><strong>応援購入版（無料版あり）</strong>：アプリ本体は無料配布版と同一機能です。まずは無料で試したい方は <a href="https://dakeapp.com/apps/pdf-merge/" rel="noopener">無料版ダウンロードページ（dakeapp.com）</a> をご利用ください。</p>
+    </div>
+  `;
+};
+
 const tagList = (tags, className = "tag-list") => {
   const values = Array.isArray(tags) ? tags.filter(Boolean) : [];
   if (!values.length) return "";
   return `<div class="${className}">${values.map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`).join("")}</div>`;
+};
+
+const productCategories = (product) => {
+  if (isPackProduct(product)) return ["pack"];
+  const id = String(product.id || "").toLowerCase();
+  const cat = String(product.category || "");
+  const out = new Set();
+
+  if (id.includes("pdf") || cat.includes("PDF")) out.add("pdf");
+  if (
+    id.includes("folder") ||
+    id.includes("backup") ||
+    id.includes("cover") ||
+    id === "dake_pdf_overview_rename" ||
+    id === "dake_pdf_rename" ||
+    cat.includes("フォルダ") ||
+    cat.includes("ファイル") ||
+    cat.includes("書類") ||
+    cat.includes("バックアップ")
+  ) {
+    out.add("docs");
+  }
+  if (id.includes("image") || id.includes("screen") || cat.includes("画像") || cat.includes("スクリーンショット")) {
+    out.add("image");
+  }
+  if (id.includes("mail") || cat.includes("メール")) {
+    out.add("mail");
+  }
+  if (
+    id.includes("price") ||
+    id.includes("reform") ||
+    id.includes("mansion") ||
+    id.includes("calendar") ||
+    id.includes("year") ||
+    cat.includes("計算") ||
+    cat.includes("進捗") ||
+    cat.includes("年数") ||
+    cat.includes("作業補助")
+  ) {
+    out.add("realestate");
+  }
+  if (id.includes("memo") || id.includes("timer") || cat.includes("メモ") || cat.includes("時間")) {
+    out.add("memo");
+  }
+  if (out.size === 0) out.add("memo");
+  return Array.from(out);
+};
+
+const sortCatalogProducts = (items) => {
+  const rankMap = new Map(FEATURED_APP_ORDER.map((id, idx) => [id, idx]));
+  return items.slice().sort((a, b) => {
+    const aPack = isPackProduct(a) ? 0 : 1;
+    const bPack = isPackProduct(b) ? 0 : 1;
+    if (aPack !== bPack) return aPack - bPack;
+    if (aPack === 0) {
+      return (PACK_META[a.id]?.order ?? 99) - (PACK_META[b.id]?.order ?? 99);
+    }
+    const aRank = rankMap.has(a.id) ? rankMap.get(a.id) : 999;
+    const bRank = rankMap.has(b.id) ? rankMap.get(b.id) : 999;
+    if (aRank !== bRank) return aRank - bRank;
+    return String(a.title || a.id).localeCompare(String(b.title || b.id), "ja");
+  });
 };
 
 async function loadProducts() {
@@ -161,7 +390,7 @@ async function loadProducts() {
   const data = await response.json();
   state.sourcePolicy = data.source_policy || "";
   state.doNotEdit = data.do_not_edit === true;
-  state.products = (data.items || []).filter(isPublicProduct);
+  state.products = sortCatalogProducts((data.items || []).filter(isPublicProduct));
 }
 
 async function loadApps() {
@@ -175,10 +404,42 @@ async function loadApps() {
   }
 }
 
+function packCard(pack) {
+  const detailUrl = `/product/?id=${encodeURIComponent(pack.id)}`;
+  const action = purchaseAction(pack);
+  const trackingAttrs = marketObserverProductAttrs(pack);
+  const meta = PACK_META[pack.id] || {};
+  const badge = meta.badge || typeLabel(pack.type);
+  const summary = meta.summary || text(pack.catch || pack.description, "DAKEのセット商品です。");
+
+  return `
+    <article class="product-card pack-card" ${trackingAttrs}>
+      ${visual(pack, "product-visual")}
+      <div class="product-body">
+        <div class="meta-row">
+          <span class="pill pack-badge">${escapeHtml(badge)}</span>
+        </div>
+        <h3>${escapeHtml(text(pack.title, "商品名未設定"))}</h3>
+        <p>${escapeHtml(summary)}</p>
+        <div class="price">${escapeHtml(yen(pack.price))}</div>
+        <div class="card-actions">
+          <a class="action-link" href="${detailUrl}" data-market-observer-event="select_item" ${trackingAttrs}>収録内容を見る</a>
+          ${action}
+        </div>
+      </div>
+    </article>
+  `;
+}
+
 function productCard(product) {
   const detailUrl = `/product/?id=${encodeURIComponent(product.id)}`;
   const action = purchaseAction(product);
   const trackingAttrs = marketObserverProductAttrs(product);
+  const isSupporter = product.id === "dake_pdf_merge";
+  const supporterPill = isSupporter ? `<span class="pill supporter-pill">応援購入版（無料版あり）</span>` : "";
+  const supporterLink = isSupporter
+    ? `<p class="supporter-card-note">機能は無料版と同一です。<a href="https://dakeapp.com/apps/pdf-merge/" rel="noopener">無料版はこちら</a></p>`
+    : "";
 
   return `
     <article class="product-card" ${trackingAttrs}>
@@ -187,9 +448,11 @@ function productCard(product) {
         <div class="meta-row">
           <span class="pill">${escapeHtml(typeLabel(product.type))}</span>
           <span class="pill">${escapeHtml(text(product.category, "カテゴリ未設定"))}</span>
+          ${supporterPill}
         </div>
         <h2>${escapeHtml(text(product.title, "商品名未設定"))}</h2>
         <p>${escapeHtml(text(product.catch || product.description, "DAKEの商品です。"))}</p>
+        ${supporterLink}
         <div class="price">${escapeHtml(yen(product.price))}</div>
         <div class="card-actions">
           <a class="action-link" href="${detailUrl}" data-market-observer-event="select_item" ${trackingAttrs}>詳細</a>
@@ -200,39 +463,82 @@ function productCard(product) {
   `;
 }
 
+function renderFeaturedPacks() {
+  const container = document.querySelector("#featured-pack-grid");
+  if (!container) return;
+  const packs = state.products
+    .filter(isPackProduct)
+    .sort((a, b) => (PACK_META[a.id]?.order ?? 99) - (PACK_META[b.id]?.order ?? 99));
+  container.innerHTML = packs.map(packCard).join("");
+}
+
+function matchesSearch(product, query) {
+  if (!query) return true;
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  const haystack = [
+    product.id,
+    product.title,
+    product.short_title,
+    product.catch,
+    product.description,
+    product.category,
+    ...(Array.isArray(product.tags) ? product.tags : []),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return needle.split(/\s+/).every((part) => haystack.includes(part));
+}
+
 function renderList() {
   const grid = document.querySelector("#product-grid");
   if (!grid) return;
 
-  const products = state.products.filter((item) => state.filteredType === "all" || item.type === state.filteredType);
+  const hasFeaturedPacks = Boolean(document.querySelector("#featured-pack-grid"));
+  const hasSearch = Boolean(state.searchQuery.trim());
+  const products = state.products.filter((item) => {
+    if (state.filteredCategory !== "all") {
+      if (!productCategories(item).includes(state.filteredCategory)) return false;
+    } else if (state.filteredType !== "all") {
+      if (item.type !== state.filteredType) return false;
+    } else if (hasFeaturedPacks && !hasSearch && isPackProduct(item)) {
+      return false;
+    }
+    return matchesSearch(item, state.searchQuery);
+  });
+
   grid.innerHTML = products.map(productCard).join("");
-  setStatus(`${products.length}件を表示中`);
+  setStatus(products.length ? `${products.length}件を表示中` : "条件に一致する商品が見つかりませんでした。");
 }
 
 function setupFilters() {
-  const buttons = document.querySelectorAll("[data-filter]");
-  buttons.forEach((button) => {
+  const categoryButtons = document.querySelectorAll("[data-category]");
+  categoryButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      state.filteredType = button.dataset.filter || "all";
-      buttons.forEach((item) => item.classList.toggle("is-active", item === button));
+      state.filteredCategory = button.dataset.category || "all";
+      categoryButtons.forEach((item) => item.classList.toggle("is-active", item === button));
       renderList();
     });
   });
+
+  const typeButtons = document.querySelectorAll("[data-filter]");
+  typeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      state.filteredType = button.dataset.filter || "all";
+      typeButtons.forEach((item) => item.classList.toggle("is-active", item === button));
+      renderList();
+    });
+  });
+
+  const searchInput = document.querySelector("#store-search");
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      state.searchQuery = searchInput.value || "";
+      renderList();
+    });
+  }
 }
-
-const sourceFolder = (product) => {
-  const source = product.source_original || "";
-  const parts = source.replaceAll("\\", "/").split("/");
-  const originalIndex = parts.lastIndexOf("ORIGINAL.md");
-  if (originalIndex > 0) return parts[originalIndex - 1];
-  return "";
-};
-
-const normalizeKey = (value) =>
-  String(value || "")
-    .toLowerCase()
-    .normalize("NFKC")
-    .replace(/[^a-z0-9]+/g, "");
 
 const findAppForProduct = (product) => {
   if (!product || product.type !== "app") return null;
@@ -302,8 +608,11 @@ function renderDetail() {
       <p class="detail-catch">${escapeHtml(text(product.catch || product.description, "DAKEの商品です。"))}</p>
       <div class="price">${escapeHtml(yen(product.price))}</div>
       ${tags}
+      ${freeMergeNotice(product)}
       <div class="detail-actions">${detailLink}${action}</div>
       ${deliveryNotice(product)}
+      ${trustChecklistBox()}
+      ${containingPacksSection(product)}
       <div class="detail-copy">
         <h3>説明</h3>
         <p>${formatMultiline(product.description, "DAKEの商品です。")}</p>
@@ -322,6 +631,7 @@ async function main() {
     await loadProducts();
     await loadApps();
     setupFilters();
+    renderFeaturedPacks();
     renderList();
     renderDetail();
   } catch (error) {
@@ -340,6 +650,8 @@ if (typeof module !== "undefined" && module.exports) {
     includedItemsSection,
     productCard,
     findProduct,
+    packsContainingProduct,
+    trustChecklistBox,
   };
 }
 

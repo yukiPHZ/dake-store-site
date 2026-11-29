@@ -26,19 +26,43 @@
 
     <main>
       <section class="intro">
-        <p>PDF、画像、メモ、作業補助。日々のパソコン作業を少し軽くするためのDAKEツールを置いています。</p>
+        <p>PDF、フォルダ・書類整理、画像、メール、不動産実務まで。インストール不要・完全ローカルで動くWindows向け買い切りアプリを置いています。</p>
       </section>
 
-      <section class="toolbar" aria-label="Product filters">
-        <button class="filter-button is-active" type="button" data-filter="all">すべて</button>
-        <button class="filter-button" type="button" data-filter="app">アプリ</button>
-        <button class="filter-button" type="button" data-filter="pack">Pack</button>
-        <button class="filter-button" type="button" data-filter="shimarisu_pack">SHIMARISU</button>
+      <section class="featured-packs" aria-labelledby="featured-packs-heading">
+        <div class="section-heading">
+          <h2 id="featured-packs-heading">まずはお得なパックから選ぶ</h2>
+          <p>よく使う実務道具をまとめて揃えたい方向けのセットです（買い切り・決済直後ZIP即時ダウンロード）。</p>
+        </div>
+        <div id="featured-pack-grid" class="pack-grid"></div>
       </section>
 
-      <section aria-live="polite">
-        <div id="store-status" class="status-line">商品を読み込んでいます。</div>
-        <div id="product-grid" class="product-grid"></div>
+      <section class="catalog-section" aria-labelledby="catalog-heading">
+        <div class="section-heading">
+          <h2 id="catalog-heading">単体アプリから探す</h2>
+          <p>必要な機能だけ1本（500円買い切り）から選べます。PDF・書類整理の主力アプリを上位に表示しています。</p>
+        </div>
+
+        <div class="catalog-controls">
+          <label class="search-wrap" for="store-search">
+            <span class="sr-only">アプリ名や用途で検索</span>
+            <input id="store-search" class="store-search-input" type="search" placeholder="アプリ名・用途で検索（例：PDF、差し込み、リネーム、メール）" autocomplete="off">
+          </label>
+          <div class="toolbar" role="tablist" aria-label="カテゴリ絞り込み">
+            <button class="filter-button is-active" type="button" data-category="all">すべて</button>
+            <button class="filter-button" type="button" data-category="pdf">PDF</button>
+            <button class="filter-button" type="button" data-category="docs">フォルダ・書類</button>
+            <button class="filter-button" type="button" data-category="image">画像</button>
+            <button class="filter-button" type="button" data-category="mail">メール</button>
+            <button class="filter-button" type="button" data-category="realestate">不動産・計算</button>
+            <button class="filter-button" type="button" data-category="memo">メモ・補助</button>
+          </div>
+        </div>
+
+        <div aria-live="polite">
+          <div id="store-status" class="status-line">商品を読み込んでいます。</div>
+          <div id="product-grid" class="product-grid"></div>
+        </div>
       </section>
     </main>    <footer class="site-footer">
       <div class="footer-brand">
@@ -57,11 +81,11 @@
         <a href="/terms/">利用規約</a>
       </nav>
     </footer>
-    <script src="/assets/market-observer/generated/runtime-package.js?v=20260724-1"></script>
-    <script src="/assets/market-observer/market-observer.js?v=20260724-1"></script>
-    <script src="/assets/market-observer/consent-banner.js?v=20260724-1"></script>
-    <script src="/assets/market-observer/dake-store.config.js?v=20260724-1"></script>
-    <script src="/assets/js/market-observer-dake-store.js?v=20260724-1"></script>
-    <script src="/assets/js/store.js?v=20261127-r2"></script>
+    <script src="/assets/market-observer/generated/runtime-package.js?v=20261129-1"></script>
+    <script src="/assets/market-observer/market-observer.js?v=20261129-1"></script>
+    <script src="/assets/market-observer/consent-banner.js?v=20261129-1"></script>
+    <script src="/assets/market-observer/dake-store.config.js?v=20261129-1"></script>
+    <script src="/assets/js/market-observer-dake-store.js?v=20261129-1"></script>
+    <script src="/assets/js/store.js?v=20261129-1"></script>
   </body>
 </html>

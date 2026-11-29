@@ -14,9 +14,10 @@ DAKE Store is the quiet sales shelf for DAKE products that are ready to purchase
 through Stripe. The site must not become a loud sales landing page.
 
 The public shelf shows only products whose canonical data is `available`, whose
-`payment_status` is `stripe_ready`, and whose Stripe Payment Link exists. BOOTH
-is a parallel sales channel, not a public Store shelf condition. Products may
-remain in generated data without being public Store products.
+`payment_status` is `stripe_ready`, and whose Stripe Payment Link exists. Paid
+products are sold exclusively on DAKE Store (Stripe + private R2 auto-delivery);
+BOOTH is reserved solely as the free doorway for `DakePDF結合` (0 JPY). Products
+may remain in generated data without being public Store products.
 
 ## Purchase Delivery
 
