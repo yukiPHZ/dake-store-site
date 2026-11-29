@@ -5,8 +5,8 @@ const SUPPORT_EMAIL = "contact@peakheadz.com";
 const PACK_META = {
   DAKE_Pack_Document: {
     order: 0,
-    badge: "10本収録・2,020円お得",
-    summary: "PDF結合・差し込み・並べ替え・分割・圧縮・俯瞰リネーム・フォルダ整理など10本を収録（単体合計5,000円相当）。",
+    badge: "10本収録（有料9本4,500円相当・1,520円お得）",
+    summary: "有料9本合計4,500円相当 → 2,980円（1,520円お得／無料版「DakePDF結合」も同梱の計10本）。PDF差し込み・並べ替え・分割・圧縮・俯瞰リネーム・フォルダ整理などをまとめて収録。",
   },
   SHIMARISU_Pack: {
     order: 1,
@@ -273,7 +273,7 @@ const trustChecklistBox = () => `
       <li><strong>Stripe安全決済・会員登録不要</strong> — クレジットカード等でそのまま購入でき、領収書メールが自動送付されます。</li>
       <li><strong>決済直後にZIPを即時ダウンロード</strong> — 決済完了画面からすぐ取得でき、解凍してインストール不要で起動できます（買い切り・月額課金なし）。</li>
       <li><strong>完全ローカル処理</strong> — 社外秘のPDFや画像・フォルダ内容を外部サーバーへ送信しません。</li>
-      <li><strong>初回起動時のWindows警告について</strong> — Windows SmartScreenが表示された場合は「詳細情報」→「実行」で起動できます。</li>
+      <li><strong>初回起動時のWindows警告について</strong> — 初回起動時にWindowsの保護画面（SmartScreen）が表示される場合があります。DAKE Store公式のダウンロードページから入手したファイルであることを確認のうえ、「詳細情報」→「実行」で起動できます。</li>
       <li><strong>サポート窓口</strong> — ダウンロードや起動でお困りの際は <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> までご連絡ください。</li>
     </ul>
   </section>
