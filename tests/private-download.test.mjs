@@ -92,7 +92,11 @@ test("status verifies the purchase and R2 object without returning the ZIP", asy
   const response = await handleDownloadStatus(request(), r2.env, stripe.fetch);
 
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { title: "Dakeメール下書き" });
+  assert.deepEqual(await response.json(), {
+    title: "Dakeメール下書き",
+    fileName: "DAKE_Mail_Draft.zip",
+    deliveryKind: "zip",
+  });
   assert.deepEqual(r2.calls, [["head", EXPECTED_KEY]]);
 });
 
@@ -152,16 +156,24 @@ test("unknown, discontinued, and manual-delivery items are rejected", async () =
   }
 });
 
-test("all 49 catalog products (including continuing Packs, Wave 2 apps, and supporter edition) are allowlisted for private R2 delivery", async () => {
+test("all 50 catalog products (including continuing Packs, Wave 2 apps, supporter edition, and SHIMARISU_v2) are allowlisted for private R2 delivery", async () => {
   const catalog = JSON.parse(
     await readFile(new URL("../public/assets/data/store_products.generated.json", import.meta.url), "utf8"),
   );
-  assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 49);
+  assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 50);
+  assert.equal(catalog.items.length, 50);
   for (const item of catalog.items) {
     const entry = DESKTOP_DELIVERIES[item.id];
     assert.ok(entry, `Missing DESKTOP_DELIVERIES entry for ${item.id}`);
-    assert.equal(entry.objectKey, `desktop/${item.id}/current.zip`);
-    assert.equal(entry.fileName, `${item.id}.zip`);
+    if (item.id === "SHIMARISU_v2") {
+      assert.equal(entry.objectKey, "desktop/SHIMARISU_v2/ShimarisuKun_Setup.exe");
+      assert.equal(entry.fileName, "ShimarisuKun_Setup.exe");
+      assert.equal(entry.contentType, "application/vnd.microsoft.portable-executable");
+      assert.equal(entry.deliveryKind, "installer_exe");
+    } else {
+      assert.equal(entry.objectKey, `desktop/${item.id}/current.zip`);
+      assert.equal(entry.fileName, `${item.id}.zip`);
+    }
   }
 
   for (const itemId of ["DAKE_Pack_Document", "DAKE_Pack_Mail", "SHIMARISU_Pack", "dake_pdf_merge", "dake_folder_overviewrename", "dake_pdf_insert"]) {
@@ -179,6 +191,38 @@ test("all 49 catalog products (including continuing Packs, Wave 2 apps, and supp
     assert.equal(response.status, 200);
     assert.deepEqual(r2.calls, [["get", `desktop/${itemId}/current.zip`]]);
   }
+});
+
+test("SHIMARISU_v2 delivers the Windows installer .exe with portable-executable Content-Type and installer_exe status", async () => {
+  const stripe = stripeFetch({
+    sessionValue: session({ metadata: { dake_item_id: "SHIMARISU_v2" } }),
+    paymentLinkValue: paymentLink({
+      metadata: {
+        dake_item_id: "SHIMARISU_v2",
+        purchase_delivery_method: "stripe_session_private_r2",
+      },
+    }),
+  });
+
+  const statusR2 = environment();
+  const statusResponse = await handleDownloadStatus(request(), statusR2.env, stripe.fetch);
+  assert.equal(statusResponse.status, 200);
+  assert.deepEqual(await statusResponse.json(), {
+    title: "しまりすくん v2.0",
+    fileName: "ShimarisuKun_Setup.exe",
+    deliveryKind: "installer_exe",
+  });
+  assert.deepEqual(statusR2.calls, [["head", "desktop/SHIMARISU_v2/ShimarisuKun_Setup.exe"]]);
+
+  const downloadR2 = environment();
+  const downloadResponse = await handleDownload(request(), downloadR2.env, stripe.fetch);
+  assert.equal(downloadResponse.status, 200);
+  assert.equal(
+    downloadResponse.headers.get("Content-Type"),
+    "application/vnd.microsoft.portable-executable",
+  );
+  assert.match(downloadResponse.headers.get("Content-Disposition"), /ShimarisuKun_Setup\.exe/);
+  assert.deepEqual(downloadR2.calls, [["get", "desktop/SHIMARISU_v2/ShimarisuKun_Setup.exe"]]);
 });
 
 test("client R2 key injection cannot change the server mapping", async () => {

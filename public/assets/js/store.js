@@ -3,18 +3,23 @@ const APPS_DATA_URL = "/assets/data/apps.generated.json";
 const SUPPORT_EMAIL = "contact@peakheadz.com";
 
 const PACK_META = {
-  DAKE_Pack_Document: {
+  SHIMARISU_v2: {
     order: 0,
+    badge: "製品版・Windows 11 インストーラー",
+    summary: "書類整理・日程カレンダー・メール準備の3本柱を1つに統合。完全オフライン動作・AGPL/GPL不使用、Alt + Shift + S で瞬間呼び出しできるオールインワン実務デスクトップ。",
+  },
+  DAKE_Pack_Document: {
+    order: 1,
     badge: "10本収録（有料9本4,500円相当・1,520円お得）",
     summary: "有料9本合計4,500円相当 → 2,980円（1,520円お得／無料版「DakePDF結合」も同梱の計10本）。PDF差し込み・並べ替え・分割・圧縮・俯瞰リネーム・フォルダ整理などをまとめて収録。",
   },
   SHIMARISU_Pack: {
-    order: 1,
+    order: 2,
     badge: "本体＋連携6本",
     summary: "PDFや画像を入れるだけで次の一手を提案する判断窓「しまりすくん」本体と、連携DAKE 6本を収録。",
   },
   DAKE_Pack_Mail: {
-    order: 2,
+    order: 3,
     badge: "3本収録・520円お得",
     summary: "Outlookメール抽出・アドレス整形・CSVから個別下書き作成の3本を収録（単体合計1,500円相当）。",
   },
@@ -173,8 +178,18 @@ const purchaseAction = (product) => {
 const isPackProduct = (product) =>
   Boolean(product && (product.type === "pack" || product.type === "shimarisu_pack"));
 
+const isInstallerProduct = (product) =>
+  Boolean(product && product.id === "SHIMARISU_v2");
+
 const deliveryNotice = (product) => {
   if (!product || !product.stripe_payment_link) return "";
+  if (isInstallerProduct(product)) {
+    return `
+      <p class="purchase-note">
+        Stripe決済完了後の案内ページからインストーラー（ShimarisuKun_Setup.exe）を直接ダウンロードできます（管理者権限不要）。
+      </p>
+    `;
+  }
   if (isPackProduct(product)) {
     return `
       <p class="purchase-note">
@@ -266,18 +281,23 @@ const includedItemsSection = (product) => {
   `;
 };
 
-const trustChecklistBox = () => `
+const trustChecklistBox = (product = null) => {
+  const deliveryPoint = isInstallerProduct(product)
+    ? "<li><strong>決済直後にインストーラー（.exe）を即時ダウンロード</strong> — 決済完了画面からすぐ取得でき、管理者権限不要でインストールできます（買い切り・月額課金なし／アンインストールはWindowsの「インストールされているアプリ」から可能）。</li>"
+    : "<li><strong>決済直後にZIPを即時ダウンロード</strong> — 決済完了画面からすぐ取得でき、解凍してインストール不要で起動できます（買い切り・月額課金なし）。</li>";
+  return `
   <section class="trust-box" aria-label="購入前の安心ポイント">
     <h3>ご購入前の安心ポイント</h3>
     <ul>
       <li><strong>Stripe安全決済・会員登録不要</strong> — クレジットカード等でそのまま購入でき、領収書メールが自動送付されます。</li>
-      <li><strong>決済直後にZIPを即時ダウンロード</strong> — 決済完了画面からすぐ取得でき、解凍してインストール不要で起動できます（買い切り・月額課金なし）。</li>
+      ${deliveryPoint}
       <li><strong>完全ローカル処理</strong> — 社外秘のPDFや画像・フォルダ内容を外部サーバーへ送信しません。</li>
       <li><strong>初回起動時のWindows警告について</strong> — 初回起動時にWindowsの保護画面（SmartScreen）が表示される場合があります。DAKE Store公式のダウンロードページから入手したファイルであることを確認のうえ、「詳細情報」→「実行」で起動できます。</li>
       <li><strong>サポート窓口</strong> — ダウンロードや起動でお困りの際は <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> までご連絡ください。</li>
     </ul>
   </section>
 `;
+};
 
 const containingPacksSection = (product) => {
   const packs = packsContainingProduct(product);
@@ -611,7 +631,7 @@ function renderDetail() {
       ${freeMergeNotice(product)}
       <div class="detail-actions">${detailLink}${action}</div>
       ${deliveryNotice(product)}
-      ${trustChecklistBox()}
+      ${trustChecklistBox(product)}
       ${containingPacksSection(product)}
       <div class="detail-copy">
         <h3>説明</h3>

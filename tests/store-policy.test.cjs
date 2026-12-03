@@ -9,6 +9,7 @@ const {
   includedItemsSection,
   productCard,
   findProduct,
+  trustChecklistBox,
 } = require("../public/assets/js/store.js");
 const generated = require("../public/assets/data/store_products.generated.json");
 
@@ -59,7 +60,7 @@ assert.equal(isPublicProduct(downloadOnly), false);
 assert.equal(isPublicProduct(missingLink), false);
 
 const publicGeneratedItems = generated.items.filter(isPublicProduct);
-assert.equal(publicGeneratedItems.length, 49);
+assert.equal(publicGeneratedItems.length, 50);
 assert.ok(publicGeneratedItems.every((item) => item.status === "available"));
 assert.ok(publicGeneratedItems.every((item) => item.payment_status === "stripe_ready"));
 assert.ok(publicGeneratedItems.every((item) => Boolean(item.stripe_payment_link)));
@@ -84,7 +85,7 @@ assert.equal(purchaseAction(boothOnly), "");
 const card = productCard(stripeReady);
 assert.doesNotMatch(card, /Stripe対応|payment-pill|BOOTHで見る|取得する/);
 
-assert.equal(generated.items.length, 49);
+assert.equal(generated.items.length, 50);
 
 const discontinuedIds = [
   "DAKE_Pack_Memo",
@@ -110,7 +111,21 @@ const shimarisu = generated.items.find((item) => item.id === "SHIMARISU_Pack");
 assert.ok(shimarisu);
 assert.equal(isPackProduct(shimarisu), true);
 assert.match(deliveryNotice(shimarisu), /Pack ZIPをダウンロード/);
+assert.match(trustChecklistBox(shimarisu), /決済直後にZIPを即時ダウンロード/);
 assert.match(includedItemsSection(shimarisu), /ShimarisuKun\.exe/);
+
+const shimarisuV2 = generated.items.find((item) => item.id === "SHIMARISU_v2");
+assert.ok(shimarisuV2);
+assert.equal(shimarisuV2.price, 7980);
+assert.equal(shimarisuV2.version, "2.0.0");
+assert.equal(shimarisuV2.status, "available");
+assert.equal(shimarisuV2.payment_status, "stripe_ready");
+assert.match(shimarisuV2.stripe_payment_link || "", /^https:\/\/buy\.stripe\.com\//);
+assert.equal(isPackProduct(shimarisuV2), true);
+assert.equal(isPublicProduct(shimarisuV2), true);
+assert.match(deliveryNotice(shimarisuV2), /ShimarisuKun_Setup\.exe/);
+assert.match(trustChecklistBox(shimarisuV2), /決済直後にインストーラー（\.exe）を即時ダウンロード/);
+assert.match(includedItemsSection(shimarisuV2), /ShimarisuKun_Setup\.exe/);
 
 const packMail = generated.items.find((item) => item.id === "DAKE_Pack_Mail");
 assert.ok(packMail);

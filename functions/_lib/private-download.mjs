@@ -246,6 +246,13 @@ export const DESKTOP_DELIVERIES = Object.freeze({
     objectKey: "desktop/SHIMARISU_Pack/current.zip",
     fileName: "SHIMARISU_Pack.zip",
   }),
+  "SHIMARISU_v2": Object.freeze({
+    title: "しまりすくん v2.0",
+    objectKey: "desktop/SHIMARISU_v2/ShimarisuKun_Setup.exe",
+    fileName: "ShimarisuKun_Setup.exe",
+    contentType: "application/vnd.microsoft.portable-executable",
+    deliveryKind: "installer_exe",
+  }),
 });
 
 class PurchaseError extends Error {
@@ -343,7 +350,11 @@ export const handleDownloadStatus = async (request, env, fetchStripe = fetch) =>
     const object = await env.DAKE_DESKTOP_RELEASES.head(delivery.objectKey);
     if (!object) throw new PurchaseError(404);
     return Response.json(
-      { title: delivery.title },
+      {
+        title: delivery.title,
+        fileName: delivery.fileName,
+        deliveryKind: delivery.deliveryKind || "zip",
+      },
       {
         headers: {
           "Cache-Control": "private, no-store",
@@ -366,7 +377,7 @@ export const handleDownload = async (request, env, fetchStripe = fetch) => {
       headers: {
         "Cache-Control": "private, no-store",
         "Content-Disposition": `attachment; filename="${delivery.fileName}"`,
-        "Content-Type": "application/zip",
+        "Content-Type": delivery.contentType || "application/zip",
         "Referrer-Policy": "no-referrer",
         "X-Content-Type-Options": "nosniff",
       },

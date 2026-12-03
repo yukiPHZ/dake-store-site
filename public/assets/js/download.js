@@ -3,7 +3,38 @@
   const ready = document.querySelector("#download-ready");
   const error = document.querySelector("#download-error");
   const product = document.querySelector("#download-product");
+  const lead = document.querySelector("#download-lead");
   const link = document.querySelector("#download-link");
+  const stepsTitle = document.querySelector("#download-steps-title");
+  const stepsList = document.querySelector("#download-steps");
+
+  const escapeHtml = (value) =>
+    String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+
+  const applyDeliveryGuidance = (data) => {
+    if (data.deliveryKind !== "installer_exe") return;
+    const fileName = escapeHtml(data.fileName || "Setup.exe");
+    if (lead) {
+      lead.textContent = `購入を確認しました。下のボタンからインストーラー（${data.fileName || "Setup.exe"}）をダウンロードしてください。`;
+    }
+    if (link) {
+      link.textContent = "インストーラー（.exe）をダウンロード";
+    }
+    if (stepsTitle) {
+      stepsTitle.textContent = "インストールから起動までの3ステップ";
+    }
+    if (stepsList) {
+      stepsList.innerHTML = [
+        `<li><code>${fileName}</code> を実行してインストール（管理者権限不要）→ SmartScreen表示時は<strong>「詳細情報」→「実行」</strong></li>`,
+        "<li><code>Alt + Shift + S</code> でいつでも呼び出し</li>",
+        "<li>アンインストールはWindowsの「インストールされているアプリ」から可能</li>",
+      ].join("");
+    }
+  };
 
   const showError = () => {
     pending.hidden = true;
@@ -30,6 +61,7 @@
 
       product.textContent = data.title;
       link.href = `/api/download?${query}`;
+      applyDeliveryGuidance(data);
       pending.hidden = true;
       error.hidden = true;
       ready.hidden = false;
