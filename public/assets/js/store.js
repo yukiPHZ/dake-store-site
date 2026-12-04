@@ -13,15 +13,19 @@ const PACK_META = {
     badge: "10本収録（有料9本4,500円相当・1,520円お得）",
     summary: "有料9本合計4,500円相当 → 2,980円（1,520円お得／無料版「DakePDF結合」も同梱の計10本）。PDF差し込み・並べ替え・分割・圧縮・俯瞰リネーム・フォルダ整理などをまとめて収録。",
   },
-  SHIMARISU_Pack: {
-    order: 2,
-    badge: "本体＋連携6本",
-    summary: "PDFや画像を入れるだけで次の一手を提案する判断窓「しまりすくん」本体と、連携DAKE 6本を収録。",
-  },
   DAKE_Pack_Mail: {
-    order: 3,
+    order: 2,
     badge: "3本収録・520円お得",
     summary: "Outlookメール抽出・アドレス整形・CSVから個別下書き作成の3本を収録（単体合計1,500円相当）。",
+  },
+};
+
+const DISCONTINUED_PRODUCTS = {
+  SHIMARISU_Pack: {
+    title: "しまりすくん 実務判断Pack（旧版 v1.0系）",
+    successorId: "SHIMARISU_v2",
+    successorTitle: "しまりすくん v2.0",
+    note: "「しまりすくん v2.0」の正式リリースに伴い、旧版 v1.0（SHIMARISU_Pack）の開発および新規販売は終了しました。新規のご購入は後継の「しまりすくん v2.0」をご利用ください。",
   },
 };
 
@@ -596,12 +600,38 @@ const findProduct = (id) => {
   );
 };
 
+const discontinuedDetailHtml = (id) => {
+  const entry = id && DISCONTINUED_PRODUCTS[id];
+  if (!entry) return "";
+  const successorUrl = `/product/?id=${encodeURIComponent(entry.successorId)}`;
+  return `
+    <section class="detail-panel">
+      <div class="meta-row">
+        <span class="pill">販売終了（アーカイブ）</span>
+      </div>
+      <h2>${escapeHtml(entry.title)}</h2>
+      <p>${escapeHtml(entry.note)}</p>
+      <div class="detail-actions">
+        <a class="action-link primary" href="${successorUrl}">${escapeHtml(entry.successorTitle)} を見る</a>
+        <a class="action-link" href="/">Store一覧へ戻る</a>
+      </div>
+    </section>
+  `;
+};
+
 function renderDetail() {
   const detail = document.querySelector("#product-detail");
   if (!detail) return;
 
   const id = new URLSearchParams(location.search).get("id");
   const product = findProduct(id);
+
+  if (!product && id && DISCONTINUED_PRODUCTS[id]) {
+    document.title = `販売終了: ${DISCONTINUED_PRODUCTS[id].title} | DAKE Store`;
+    setStatus("この商品は新規販売を終了しました。");
+    detail.innerHTML = discontinuedDetailHtml(id);
+    return;
+  }
 
   if (!id || !product) {
     setStatus("商品が見つかりませんでした。");
@@ -663,6 +693,7 @@ async function main() {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     state,
+    DISCONTINUED_PRODUCTS,
     isPublicProduct,
     isPackProduct,
     purchaseAction,
@@ -672,6 +703,7 @@ if (typeof module !== "undefined" && module.exports) {
     findProduct,
     packsContainingProduct,
     trustChecklistBox,
+    discontinuedDetailHtml,
   };
 }
 

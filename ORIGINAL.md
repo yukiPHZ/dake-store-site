@@ -27,7 +27,7 @@ Desktop DAKE apps and Packs redirect to `/download/?session_id={CHECKOUT_SESSION
 - `STRIPE_SECRET_KEY` exists only as a Cloudflare Secret.
 - `DAKE_DESKTOP_RELEASES` is a private R2 binding. It has no public URL.
 - The server maps `dake_item_id` to `desktop/<product_id>/current.zip`; client-supplied product IDs, object keys, filenames, and prices are ignored.
-- Continuing Packs (`DAKE_Pack_Document`, `DAKE_Pack_Mail`, `SHIMARISU_Pack`) and single Desktop apps use the same private R2 delivery flow.
+- Continuing Packs (`DAKE_Pack_Document`, `DAKE_Pack_Mail`, `SHIMARISU_v2`) and single Desktop apps use the same private R2 delivery flow. (`SHIMARISU_Pack` is archived for new sales and retained in private R2 delivery for existing buyers.)
 
 ## Technical Boundaries
 

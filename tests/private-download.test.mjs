@@ -156,12 +156,13 @@ test("unknown, discontinued, and manual-delivery items are rejected", async () =
   }
 });
 
-test("all 50 catalog products (including continuing Packs, Wave 2 apps, supporter edition, and SHIMARISU_v2) are allowlisted for private R2 delivery", async () => {
+test("all 49 catalog products and archived SHIMARISU_Pack (50 entries total) are allowlisted for private R2 delivery", async () => {
   const catalog = JSON.parse(
     await readFile(new URL("../public/assets/data/store_products.generated.json", import.meta.url), "utf8"),
   );
   assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 50);
-  assert.equal(catalog.items.length, 50);
+  assert.equal(catalog.items.length, 49);
+  assert.ok(DESKTOP_DELIVERIES.SHIMARISU_Pack);
   for (const item of catalog.items) {
     const entry = DESKTOP_DELIVERIES[item.id];
     assert.ok(entry, `Missing DESKTOP_DELIVERIES entry for ${item.id}`);

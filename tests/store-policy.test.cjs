@@ -10,6 +10,7 @@ const {
   productCard,
   findProduct,
   trustChecklistBox,
+  discontinuedDetailHtml,
 } = require("../public/assets/js/store.js");
 const generated = require("../public/assets/data/store_products.generated.json");
 
@@ -60,7 +61,7 @@ assert.equal(isPublicProduct(downloadOnly), false);
 assert.equal(isPublicProduct(missingLink), false);
 
 const publicGeneratedItems = generated.items.filter(isPublicProduct);
-assert.equal(publicGeneratedItems.length, 50);
+assert.equal(publicGeneratedItems.length, 49);
 assert.ok(publicGeneratedItems.every((item) => item.status === "available"));
 assert.ok(publicGeneratedItems.every((item) => item.payment_status === "stripe_ready"));
 assert.ok(publicGeneratedItems.every((item) => Boolean(item.stripe_payment_link)));
@@ -85,7 +86,7 @@ assert.equal(purchaseAction(boothOnly), "");
 const card = productCard(stripeReady);
 assert.doesNotMatch(card, /Stripe対応|payment-pill|BOOTHで見る|取得する/);
 
-assert.equal(generated.items.length, 50);
+assert.equal(generated.items.length, 49);
 
 const discontinuedIds = [
   "DAKE_Pack_Memo",
@@ -98,6 +99,7 @@ const discontinuedIds = [
   "dake_launcher",
   "game_alien_road",
   "game_diver_catch",
+  "SHIMARISU_Pack",
 ];
 for (const discontinuedId of discontinuedIds) {
   assert.equal(
@@ -107,12 +109,16 @@ for (const discontinuedId of discontinuedIds) {
   );
 }
 
-const shimarisu = generated.items.find((item) => item.id === "SHIMARISU_Pack");
-assert.ok(shimarisu);
-assert.equal(isPackProduct(shimarisu), true);
-assert.match(deliveryNotice(shimarisu), /Pack ZIPをダウンロード/);
-assert.match(trustChecklistBox(shimarisu), /決済直後にZIPを即時ダウンロード/);
-assert.match(includedItemsSection(shimarisu), /ShimarisuKun\.exe/);
+assert.ok(
+  generated.skipped.some(
+    (entry) => entry.source_original.includes("SHIMARISU/ORIGINAL.md") && entry.reason === "status=discontinued",
+  ),
+);
+
+const discontinuedHtml = discontinuedDetailHtml("SHIMARISU_Pack");
+assert.match(discontinuedHtml, /販売終了/);
+assert.match(discontinuedHtml, /\/product\/\?id=SHIMARISU_v2/);
+assert.doesNotMatch(discontinuedHtml, /buy\.stripe\.com|購入する/);
 
 const shimarisuV2 = generated.items.find((item) => item.id === "SHIMARISU_v2");
 assert.ok(shimarisuV2);

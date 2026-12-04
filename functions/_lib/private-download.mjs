@@ -241,6 +241,7 @@ export const DESKTOP_DELIVERIES = Object.freeze({
     objectKey: "desktop/DAKE_Pack_Mail/current.zip",
     fileName: "DAKE_Pack_Mail.zip",
   }),
+  // Discontinued for new sales; retained for existing buyers' private R2 re-download.
   "SHIMARISU_Pack": Object.freeze({
     title: "しまりすくん 実務判断Pack",
     objectKey: "desktop/SHIMARISU_Pack/current.zip",
