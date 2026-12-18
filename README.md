@@ -34,7 +34,7 @@ Stripe Payment Link + Cloudflare Pages Functions + private Cloudflare R2 (`dake-
 - Stripe Secret Key must never be placed in this static site.
 - Paid Desktop apps and Packs use `/download/?session_id={CHECKOUT_SESSION_ID}`, Pages Functions (`functions/api/download-status.js`, `functions/api/download.js`, `functions/_lib/private-download.mjs`), server-side Stripe Checkout Session + Payment Link verification, and the private `DAKE_DESKTOP_RELEASES` R2 binding (`dake-desktop-releases`, key `desktop/<id>/current.zip`).
 - `STRIPE_SECRET_KEY` is configured only as a Cloudflare Secret. Do not place it in `wrangler.toml`, HTML, JavaScript, generated JSON, or Markdown.
-- All 49 public Store items (46 desktop apps and 3 Packs) are allowlisted in `DESKTOP_DELIVERIES` (`functions/_lib/private-download.mjs`) and served from private R2 `desktop/<id>/current.zip`.
+- All 50 public Store items (47 desktop apps and 3 Packs) are allowlisted in `DESKTOP_DELIVERIES` (`functions/_lib/private-download.mjs`) and served from private R2 `desktop/<id>/current.zip`.
 - Free public distribution is limited strictly to `DakePDF結合` (`DAKE_PDF_Merge`, GitHub Release `.exe` and 0 JPY BOOTH doorway), which also has a 500 JPY supporter edition (`dake_pdf_merge`) in Store. All other paid apps and Packs keep only release tags/notes on GitHub and are sold exclusively via DAKE Store (Stripe + private R2 auto-delivery).
 
 ## Repository And Deployment

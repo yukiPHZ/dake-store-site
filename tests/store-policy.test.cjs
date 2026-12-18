@@ -61,7 +61,7 @@ assert.equal(isPublicProduct(downloadOnly), false);
 assert.equal(isPublicProduct(missingLink), false);
 
 const publicGeneratedItems = generated.items.filter(isPublicProduct);
-assert.equal(publicGeneratedItems.length, 49);
+assert.equal(publicGeneratedItems.length, 50);
 assert.ok(publicGeneratedItems.every((item) => item.status === "available"));
 assert.ok(publicGeneratedItems.every((item) => item.payment_status === "stripe_ready"));
 assert.ok(publicGeneratedItems.every((item) => Boolean(item.stripe_payment_link)));
