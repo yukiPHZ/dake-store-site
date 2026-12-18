@@ -156,12 +156,12 @@ test("unknown, discontinued, and manual-delivery items are rejected", async () =
   }
 });
 
-test("all 49 catalog products and archived SHIMARISU_Pack (50 entries total) are allowlisted for private R2 delivery", async () => {
+test("all 50 catalog products and archived SHIMARISU_Pack (51 entries total) are allowlisted for private R2 delivery", async () => {
   const catalog = JSON.parse(
     await readFile(new URL("../public/assets/data/store_products.generated.json", import.meta.url), "utf8"),
   );
-  assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 50);
-  assert.equal(catalog.items.length, 49);
+  assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 51);
+  assert.equal(catalog.items.length, 50);
   assert.ok(DESKTOP_DELIVERIES.SHIMARISU_Pack);
   for (const item of catalog.items) {
     const entry = DESKTOP_DELIVERIES[item.id];
@@ -177,7 +177,7 @@ test("all 49 catalog products and archived SHIMARISU_Pack (50 entries total) are
     }
   }
 
-  for (const itemId of ["DAKE_Pack_Document", "DAKE_Pack_Mail", "SHIMARISU_Pack", "dake_pdf_merge", "dake_folder_overviewrename", "dake_pdf_insert"]) {
+  for (const itemId of ["dake_mail_attachmentextract", "DAKE_Pack_Document", "DAKE_Pack_Mail", "SHIMARISU_Pack", "dake_pdf_merge", "dake_folder_overviewrename", "dake_pdf_insert"]) {
     const stripe = stripeFetch({
       sessionValue: session({ metadata: { dake_item_id: itemId } }),
       paymentLinkValue: paymentLink({

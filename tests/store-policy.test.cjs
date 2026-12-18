@@ -86,7 +86,7 @@ assert.equal(purchaseAction(boothOnly), "");
 const card = productCard(stripeReady);
 assert.doesNotMatch(card, /Stripe対応|payment-pill|BOOTHで見る|取得する/);
 
-assert.equal(generated.items.length, 49);
+assert.equal(generated.items.length, 50);
 
 const discontinuedIds = [
   "DAKE_Pack_Memo",

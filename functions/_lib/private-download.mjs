@@ -96,6 +96,11 @@ export const DESKTOP_DELIVERIES = Object.freeze({
     objectKey: "desktop/dake_mail_allstaff/current.zip",
     fileName: "dake_mail_allstaff.zip",
   }),
+  "dake_mail_attachmentextract": Object.freeze({
+    title: "Dakeメール添付抽出",
+    objectKey: "desktop/dake_mail_attachmentextract/current.zip",
+    fileName: "dake_mail_attachmentextract.zip",
+  }),
   "dake_mail_list": Object.freeze({
     title: "Dakeメールリスト",
     objectKey: "desktop/dake_mail_list/current.zip",
