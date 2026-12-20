@@ -310,7 +310,7 @@ const stripeObject = async (path, secret, fetchStripe) => {
 const verifyPurchase = async (request, env, fetchStripe) => {
   const sessionId = sessionIdFrom(request);
   const secret = env.STRIPE_SECRET_KEY || "";
-  if (!/^sk_live_[A-Za-z0-9_]+$/.test(secret)) throw new PurchaseError(503);
+  if (!/^(?:sk|rk)_live_[A-Za-z0-9_]+$/.test(secret)) throw new PurchaseError(503);
 
   const session = await stripeObject(
     `/checkout/sessions/${encodeURIComponent(sessionId)}`,
