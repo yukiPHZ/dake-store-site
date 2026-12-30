@@ -266,3 +266,33 @@ test("client assets contain no Stripe Secret or private object mapping", async (
   const client = `${html}\n${js}`;
   assert.doesNotMatch(client, /STRIPE_SECRET_KEY|sk_live_|desktop\/DAKE_Mail_Draft\/current\.zip/);
 });
+
+test("repriced apps keep R2 re-download access for both legacy and new Checkout Sessions", async () => {
+  const cases = [
+    ["dake_mansion_schedule", 980, 1980],
+    ["dake_mail_attachmentextract", 500, 1980],
+    ["dake_folder_overviewrename", 500, 980],
+  ];
+  for (const [itemId, legacyAmount, newAmount] of cases) {
+    const expectedKey = `desktop/${itemId}/current.zip`;
+    for (const amountTotal of [legacyAmount, newAmount]) {
+      const stripe = stripeFetch({
+        sessionValue: session({
+          amount_total: amountTotal,
+          currency: "jpy",
+          metadata: { dake_item_id: itemId },
+        }),
+        paymentLinkValue: paymentLink({
+          metadata: {
+            dake_item_id: itemId,
+            purchase_delivery_method: "stripe_session_private_r2",
+          },
+        }),
+      });
+      const r2 = environment();
+      const response = await handleDownload(request(), r2.env, stripe.fetch);
+      assert.equal(response.status, 200, `${itemId} @ ${amountTotal} JPY should download`);
+      assert.deepEqual(r2.calls, [["get", expectedKey]]);
+    }
+  }
+});
