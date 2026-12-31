@@ -272,6 +272,8 @@ test("repriced apps keep R2 re-download access for both legacy and new Checkout 
     ["dake_mansion_schedule", 980, 1980],
     ["dake_mail_attachmentextract", 500, 1980],
     ["dake_folder_overviewrename", 500, 980],
+    ["dake_pdf_overview_rename", 500, 1480],
+    ["dake_pdf_splitselect", 500, 980],
   ];
   for (const [itemId, legacyAmount, newAmount] of cases) {
     const expectedKey = `desktop/${itemId}/current.zip`;
