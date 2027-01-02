@@ -296,7 +296,7 @@ const trustChecklistBox = (product = null) => {
       <li><strong>Stripe安全決済・会員登録不要</strong> — クレジットカード等でそのまま購入でき、領収書メールが自動送付されます。</li>
       ${deliveryPoint}
       <li><strong>完全ローカル処理</strong> — 社外秘のPDFや画像・フォルダ内容を外部サーバーへ送信しません。</li>
-      <li><strong>初回起動時のWindows警告について</strong> — 初回起動時にWindowsの保護画面（SmartScreen）が表示される場合があります。DAKE Store公式のダウンロードページから入手したファイルであることを確認のうえ、「詳細情報」→「実行」で起動できます。</li>
+      <li><strong>初回起動時のWindows警告について</strong> — 初回起動時にWindowsの保護画面（SmartScreen）が表示される場合があります。セキュリティ機能の無効化や無条件の警告回避は行わず、DAKE Store公式ダウンロードページから入手したファイルであること、ファイル整合性（サイズ・SHA-256）、および組織のITポリシーをご確認のうえご利用ください。</li>
       <li><strong>サポート窓口</strong> — ダウンロードや起動でお困りの際は <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> までご連絡ください。</li>
     </ul>
   </section>
@@ -664,7 +664,13 @@ const shimarisuScreensSection = (product) => {
   return `
     <section class="detail-screens" aria-labelledby="detail-screens-heading">
       <h3 id="detail-screens-heading">実画面プレビュー（v2.0）</h3>
-      <p class="detail-screens-note">ダミーデータで動作させた実画面です。画像をクリックすると拡大表示できます。</p>
+      <p class="detail-screens-note">65秒の操作デモ動画（音声が出ます）と、ダミーデータで動作させた実画面です。</p>
+      <div style="margin:12px 0 20px;border-radius:12px;overflow:hidden;border:1px solid rgba(15,23,42,0.12);background:#0b1930;">
+        <video controls preload="metadata" playsinline poster="/assets/images/products/SHIMARISU_v2/shimarisu-v2-demo-poster.webp" width="1280" height="720" style="width:100%;height:auto;display:block;">
+          <source src="/assets/media/shimarisu-v2-demo-web.mp4" type="video/mp4">
+          お使いのブラウザは動画再生に対応していません。
+        </video>
+      </div>
       <div class="detail-screens-grid">${cards}</div>
     </section>
   `;
