@@ -305,7 +305,6 @@ const trustChecklistBox = (product = null) => {
 
 const containingPacksSection = (product) => {
   const packs = packsContainingProduct(product);
-  if (!packs.length) return "";
   const cards = packs
     .map((pack) => {
       const meta = PACK_META[pack.id] || {};
@@ -323,10 +322,34 @@ const containingPacksSection = (product) => {
       `;
     })
     .join("");
+
+  const cats = productCategories(product);
+  const isShimarisuRelevant =
+    product &&
+    product.type === "app" &&
+    product.id !== "SHIMARISU_v2" &&
+    cats.some((c) => c === "pdf" || c === "docs" || c === "mail" || c === "realestate");
+  const shimarisu = isShimarisuRelevant ? state.products.find((p) => p.id === "SHIMARISU_v2") : null;
+  const shimarisuCard = shimarisu
+    ? `
+        <div class="pack-upsell-item">
+          <div class="pack-upsell-head">
+            <span class="pill pack-badge">上位統合版</span>
+            <strong>${escapeHtml(text(shimarisu.title))}（${escapeHtml(yen(shimarisu.price))}）</strong>
+          </div>
+          <p>書類・ファイル整理、2か月カレンダー・工程表PDF、自動送信しないメール準備の3本柱を1画面でまとめて使うなら、統合版も選べます。</p>
+          <a class="action-link" href="/product/?id=SHIMARISU_v2">統合版（しまりすくん v2.0）を見る</a>
+        </div>
+      `
+    : "";
+
+  if (!cards && !shimarisuCard) return "";
+  const heading = cards ? "このアプリを含むお得なパック・上位統合版" : "上位統合版のご案内";
   return `
-    <section class="pack-upsell" aria-label="収録パックのご案内">
-      <h3>このアプリを含むお得なパックがあります</h3>
+    <section class="pack-upsell" aria-label="収録パック・上位統合版のご案内">
+      <h3>${heading}</h3>
       ${cards}
+      ${shimarisuCard}
     </section>
   `;
 };
@@ -565,7 +588,11 @@ function setupFilters() {
 }
 
 const findAppForProduct = (product) => {
-  if (!product || product.type !== "app") return null;
+  if (!product) return null;
+  if (product.id === "SHIMARISU_v2" || product.type === "shimarisu_pack") {
+    return { detail_url: "https://shimarisu.dakeapp.com/", guide_url: "https://shimarisu.dakeapp.com/guide/" };
+  }
+  if (product.type !== "app") return null;
   const productKeys = [
     product.source_original,
     sourceFolder(product),
@@ -588,7 +615,13 @@ const findAppForProduct = (product) => {
 const detailAction = (product) => {
   const app = findAppForProduct(product);
   if (!app || !app.detail_url) return "";
-  return `<a class="action-link" href="${escapeHtml(app.detail_url)}">Detail</a>`;
+  if (product && (product.id === "SHIMARISU_v2" || product.type === "shimarisu_pack")) {
+    const guideLink = app.guide_url
+      ? `<a class="action-link" href="${escapeHtml(app.guide_url)}" rel="noopener">導入・FAQを見る</a>`
+      : "";
+    return `<a class="action-link" href="${escapeHtml(app.detail_url)}" rel="noopener">公式ページを見る</a>${guideLink}`;
+  }
+  return `<a class="action-link" href="${escapeHtml(app.detail_url)}">詳しい使い方を見る</a>`;
 };
 
 const findProduct = (id) => {
@@ -703,6 +736,7 @@ if (typeof module !== "undefined" && module.exports) {
     findProduct,
     findAppForProduct,
     detailAction,
+    containingPacksSection,
     packsContainingProduct,
     trustChecklistBox,
     discontinuedDetailHtml,

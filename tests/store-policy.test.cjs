@@ -11,6 +11,7 @@ const {
   findProduct,
   findAppForProduct,
   detailAction,
+  containingPacksSection,
   trustChecklistBox,
   discontinuedDetailHtml,
 } = require("../public/assets/js/store.js");
@@ -168,6 +169,7 @@ for (const item of sellingAppItems) {
   assert.ok(matchedApp && matchedApp.detail_url, `Missing Detail link mapping in apps.generated.json for ${item.id}`);
   assert.match(matchedApp.detail_url, /^https:\/\/dakeapp\.com\/apps\/[^/]+\/$/, `Invalid detail_url for ${item.id}: ${matchedApp.detail_url}`);
   assert.match(detailAction(item), /href="https:\/\/dakeapp\.com\/apps\/[^/]+\/"/, `detailAction missing href for ${item.id}`);
+  assert.match(detailAction(item), />詳しい使い方を見る<\/a>/, `detailAction should use Japanese label for ${item.id}`);
 }
 for (const criticalId of ["dake_mail_attachmentextract", "DAKE_Image_BatchPDF"]) {
   const item = generated.items.find((entry) => entry.id === criticalId);
@@ -175,5 +177,16 @@ for (const criticalId of ["dake_mail_attachmentextract", "DAKE_Image_BatchPDF"])
   const matchedApp = findAppForProduct(item);
   assert.ok(matchedApp && matchedApp.detail_url, `Critical product missing Detail link: ${criticalId}`);
 }
+
+// Verify SHIMARISU_v2 reverse links to LP/guide and upsell from standalone apps.
+state.products = publicGeneratedItems;
+const shimarisuAction = detailAction(shimarisuV2);
+assert.match(shimarisuAction, /https:\/\/shimarisu\.dakeapp\.com\//);
+assert.match(shimarisuAction, /https:\/\/shimarisu\.dakeapp\.com\/guide\//);
+assert.equal(containingPacksSection(shimarisuV2), "");
+
+const mansionSchedule = generated.items.find((item) => item.id === "dake_mansion_schedule");
+assert.ok(mansionSchedule);
+assert.match(containingPacksSection(mansionSchedule), /\/product\/\?id=SHIMARISU_v2/);
 
 console.log("store-policy=passed");

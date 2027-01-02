@@ -93,6 +93,7 @@ test("status verifies the purchase and R2 object without returning the ZIP", asy
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
+    itemId: "DAKE_Mail_Draft",
     title: "Dakeメール下書き",
     fileName: "DAKE_Mail_Draft.zip",
     deliveryKind: "zip",
@@ -209,6 +210,7 @@ test("SHIMARISU_v2 delivers the Windows installer .exe with portable-executable 
   const statusResponse = await handleDownloadStatus(request(), statusR2.env, stripe.fetch);
   assert.equal(statusResponse.status, 200);
   assert.deepEqual(await statusResponse.json(), {
+    itemId: "SHIMARISU_v2",
     title: "しまりすくん v2.0",
     fileName: "ShimarisuKun_Setup.exe",
     deliveryKind: "installer_exe",

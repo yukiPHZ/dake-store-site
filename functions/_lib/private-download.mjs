@@ -347,16 +347,17 @@ const verifyPurchase = async (request, env, fetchStripe) => {
   const delivery = DESKTOP_DELIVERIES[itemId];
   if (!delivery) throw new PurchaseError(403);
   if (!env.DAKE_DESKTOP_RELEASES) throw new PurchaseError(503);
-  return delivery;
+  return { itemId, delivery };
 };
 
 export const handleDownloadStatus = async (request, env, fetchStripe = fetch) => {
   try {
-    const delivery = await verifyPurchase(request, env, fetchStripe);
+    const { itemId, delivery } = await verifyPurchase(request, env, fetchStripe);
     const object = await env.DAKE_DESKTOP_RELEASES.head(delivery.objectKey);
     if (!object) throw new PurchaseError(404);
     return Response.json(
       {
+        itemId,
         title: delivery.title,
         fileName: delivery.fileName,
         deliveryKind: delivery.deliveryKind || "zip",
@@ -375,7 +376,7 @@ export const handleDownloadStatus = async (request, env, fetchStripe = fetch) =>
 
 export const handleDownload = async (request, env, fetchStripe = fetch) => {
   try {
-    const delivery = await verifyPurchase(request, env, fetchStripe);
+    const { delivery } = await verifyPurchase(request, env, fetchStripe);
     const object = await env.DAKE_DESKTOP_RELEASES.get(delivery.objectKey);
     if (!object) throw new PurchaseError(404);
     return new Response(object.body, {
