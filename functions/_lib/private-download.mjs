@@ -259,6 +259,13 @@ export const DESKTOP_DELIVERIES = Object.freeze({
     contentType: "application/vnd.microsoft.portable-executable",
     deliveryKind: "installer_exe",
   }),
+  "dake_notion_card_9800": Object.freeze({
+    title: "DAKE名刺管理 for Notion（テンプレート単体）",
+    objectKey: "notion/dake_notion_card_9800/current.zip",
+    fileName: "dake_notion_card_9800.zip",
+    contentType: "application/zip",
+    deliveryKind: "notion_template_zip",
+  }),
 });
 
 class PurchaseError extends Error {
