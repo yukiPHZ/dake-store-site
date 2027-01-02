@@ -624,6 +624,52 @@ const detailAction = (product) => {
   return `<a class="action-link" href="${escapeHtml(app.detail_url)}">詳しい使い方を見る</a>`;
 };
 
+const SHIMARISU_V2_SCREENS = [
+  {
+    src: "/assets/images/products/SHIMARISU_v2/ui-01-home.webp",
+    alt: "しまりすくん v2.0 のホーム画面。資料整理、カレンダー、メール下書きの3機能へアクセスできるナビゲーションを表示",
+    caption: "1. ホーム（3機能を1画面に集約）",
+  },
+  {
+    src: "/assets/images/products/SHIMARISU_v2/ui-02-docs.webp",
+    alt: "しまりすくん v2.0 の資料整理画面。物件資料フォルダを解析し、分類候補とリネーム案を一覧表示",
+    caption: "2. 資料整理（自動分類・リネーム案）",
+  },
+  {
+    src: "/assets/images/products/SHIMARISU_v2/ui-03-calendar.webp",
+    alt: "しまりすくん v2.0 のカレンダー画面。日本の祝日と定休日を表示し、不動産スケジュールを整理",
+    caption: "3. カレンダー（祝日・定休日対応）",
+  },
+  {
+    src: "/assets/images/products/SHIMARISU_v2/ui-04-mail.webp",
+    alt: "しまりすくん v2.0 のメール下書き画面。テンプレート選択と差し込み項目からClassic Outlook下書きを作成",
+    caption: "4. メール下書き（テンプレ・Outlook連携）",
+  },
+];
+
+const shimarisuScreensSection = (product) => {
+  if (!product || (product.id !== "SHIMARISU_v2" && product.type !== "shimarisu_pack")) {
+    return "";
+  }
+  const cards = SHIMARISU_V2_SCREENS.map(
+    (shot) => `
+      <figure class="detail-screen-card">
+        <a href="${escapeHtml(shot.src)}" target="_blank" rel="noopener">
+          <img src="${escapeHtml(shot.src)}" alt="${escapeHtml(shot.alt)}" width="1280" height="720" loading="lazy">
+        </a>
+        <figcaption>${escapeHtml(shot.caption)}</figcaption>
+      </figure>
+    `,
+  ).join("");
+  return `
+    <section class="detail-screens" aria-labelledby="detail-screens-heading">
+      <h3 id="detail-screens-heading">実画面プレビュー（v2.0）</h3>
+      <p class="detail-screens-note">ダミーデータで動作させた実画面です。画像をクリックすると拡大表示できます。</p>
+      <div class="detail-screens-grid">${cards}</div>
+    </section>
+  `;
+};
+
 const findProduct = (id) => {
   if (!id) return null;
   return (
@@ -696,6 +742,7 @@ function renderDetail() {
       ${deliveryNotice(product)}
       ${trustChecklistBox(product)}
       ${containingPacksSection(product)}
+      ${shimarisuScreensSection(product)}
       <div class="detail-copy">
         <h3>説明</h3>
         <p>${formatMultiline(product.description, "DAKEの商品です。")}</p>
@@ -739,6 +786,7 @@ if (typeof module !== "undefined" && module.exports) {
     containingPacksSection,
     packsContainingProduct,
     trustChecklistBox,
+    shimarisuScreensSection,
     discontinuedDetailHtml,
   };
 }

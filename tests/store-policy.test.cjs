@@ -1,4 +1,6 @@
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const {
   state,
@@ -13,6 +15,7 @@ const {
   detailAction,
   containingPacksSection,
   trustChecklistBox,
+  shimarisuScreensSection,
   discontinuedDetailHtml,
 } = require("../public/assets/js/store.js");
 const generated = require("../public/assets/data/store_products.generated.json");
@@ -184,6 +187,15 @@ const shimarisuAction = detailAction(shimarisuV2);
 assert.match(shimarisuAction, /https:\/\/shimarisu\.dakeapp\.com\//);
 assert.match(shimarisuAction, /https:\/\/shimarisu\.dakeapp\.com\/guide\//);
 assert.equal(containingPacksSection(shimarisuV2), "");
+
+const shimarisuScreensHtml = shimarisuScreensSection(shimarisuV2);
+assert.match(shimarisuScreensHtml, /実画面プレビュー（v2\.0）/);
+for (const fileName of ["ui-01-home.webp", "ui-02-docs.webp", "ui-03-calendar.webp", "ui-04-mail.webp"]) {
+  const assetPath = path.join(__dirname, "..", "public", "assets", "images", "products", "SHIMARISU_v2", fileName);
+  assert.equal(fs.existsSync(assetPath), true, `Missing SHIMARISU_v2 UI screenshot: ${fileName}`);
+  assert.match(shimarisuScreensHtml, new RegExp(`/assets/images/products/SHIMARISU_v2/${fileName.replace(/\./g, "\\.")}`));
+}
+assert.equal(shimarisuScreensSection(packMail), "");
 
 const mansionSchedule = generated.items.find((item) => item.id === "dake_mansion_schedule");
 assert.ok(mansionSchedule);
