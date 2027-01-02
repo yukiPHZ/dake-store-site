@@ -50,6 +50,7 @@
   const resolveGuideUrl = async (itemId) => {
     if (!itemId) return "https://dakeapp.com/apps/";
     if (itemId === "SHIMARISU_v2") return "https://shimarisu.dakeapp.com/guide/";
+    if (itemId === "dake_notion_card_9800") return "https://dakeapp.com/notion-card/";
     if (itemId.startsWith("DAKE_Pack_")) return "https://dakeapp.com/guide/";
     try {
       const response = await fetch("/assets/data/apps.generated.json", { cache: "no-store" });
@@ -71,20 +72,43 @@
     const guideUrl = await resolveGuideUrl(itemId);
     const guideLabel = itemId === "SHIMARISU_v2"
       ? "しまりすくん v2.0 導入・安心設計ガイド＆FAQを見る"
-      : itemId && itemId.startsWith("DAKE_Pack_")
-        ? "DAKEシリーズの選び方・活用ガイドを見る"
-        : "このアプリの使い方ページを見る";
+      : itemId === "dake_notion_card_9800"
+        ? "DAKE名刺管理 for Notion の案内ページを見る"
+        : itemId && itemId.startsWith("DAKE_Pack_")
+          ? "DAKEシリーズの選び方・活用ガイドを見る"
+          : "このアプリの使い方ページを見る";
     nextSteps.innerHTML = [
-      "<h3>購入後のガイド・他の道具</h3>",
+      "<h3>保存・再ダウンロード・更新のご案内</h3>",
       "<ul>",
+      "<li><strong>今すぐ保存してください：</strong>この画面を閉じると再表示には確認が必要になります。ダウンロードしたファイルはPCの分かりやすい場所へ保管してください。</li>",
+      '<li><strong>再ダウンロード・更新版の受け取り：</strong>Stripeの領収書メール（決済日時・メールアドレス）を添えて <a href="mailto:contact@peakheadz.com">contact@peakheadz.com</a> へご連絡いただければ、決済確認のうえ無償で再案内します。</li>',
+      '<li><strong>更新情報：</strong>修正版や更新履歴は <a href="https://dakeapp.com/update/" rel="noopener">dakeapp.com/update/</a> で公開します。</li>',
       `<li><a href="${escapeHtml(guideUrl)}" rel="noopener">${escapeHtml(guideLabel)}</a></li>`,
-      '<li>他の道具も見る：<a href="https://dakeapp.com/apps/" rel="noopener">DAKE PCアプリ一覧</a> ／ <a href="https://shimarisu.dakeapp.com/" rel="noopener">しまりすくん v2.0</a></li>',
       "</ul>",
     ].join("");
     nextSteps.hidden = false;
   };
 
   const applyDeliveryGuidance = (data) => {
+    if (data.deliveryKind === "notion_template_zip") {
+      if (lead) {
+        lead.textContent = "購入を確認しました。下のボタンからNotionテンプレート導入キット（ZIP）をダウンロードしてください。";
+      }
+      if (link) {
+        link.textContent = "導入キット（ZIP）をダウンロード";
+      }
+      if (stepsTitle) {
+        stepsTitle.textContent = "Notionでの利用開始までの3ステップ";
+      }
+      if (stepsList) {
+        stepsList.innerHTML = [
+          "<li>ダウンロードしたZIPファイルを展開し、中のガイド（PDF / テキスト）を開いてください。</li>",
+          "<li>ガイド記載のNotion複製リンクを開き、ご自身のNotionワークスペースへ「複製」してください（自動OCR機能は含まれません。9,800円プランはセルフ導入です）。</li>",
+          '<li>複製できない・アクセスできない場合は、Stripeの領収書メールを添えて <a href="mailto:contact@peakheadz.com">contact@peakheadz.com</a> までご連絡ください。</li>',
+        ].join("");
+      }
+      return;
+    }
     if (data.deliveryKind !== "installer_exe") return;
     const fileName = escapeHtml(data.fileName || "Setup.exe");
     if (lead) {
@@ -98,9 +122,9 @@
     }
     if (stepsList) {
       stepsList.innerHTML = [
-        `<li><code>${fileName}</code> を実行してインストール（管理者権限不要）→ SmartScreen表示時は<strong>「詳細情報」→「実行」</strong></li>`,
-        "<li><code>Alt + Shift + S</code> でいつでも呼び出し</li>",
-        "<li>アンインストールはWindowsの「インストールされているアプリ」から可能</li>",
+        `<li><code>${fileName}</code> を実行してインストールします（管理者権限不要）。SmartScreen警告が出た場合はいったん止め、DAKE Store公式の購入後ダウンロードページからの入手物か確認してください。会社PCではIT担当者へご確認ください。</li>`,
+        "<li><code>Alt + Shift + S</code> でいつでも呼び出せます。</li>",
+        "<li>アンインストールはWindowsの「インストールされているアプリ」から可能です。</li>",
       ].join("");
     }
   };

@@ -6,7 +6,7 @@ const PACK_META = {
   SHIMARISU_v2: {
     order: 0,
     badge: "製品版・Windows 11 インストーラー",
-    summary: "書類整理・日程カレンダー・メール準備の3本柱を1つに統合。完全オフライン動作・AGPL/GPL不使用、Alt + Shift + S で瞬間呼び出しできるオールインワン実務デスクトップ。",
+    summary: "書類整理・日程カレンダー・メール準備の3本柱を1つに統合。完全オフライン動作・商用/業務利用想定のライセンス構成、Alt + Shift + S で瞬間呼び出しできるオールインワン実務デスクトップ。",
   },
   DAKE_Pack_Document: {
     order: 1,
@@ -714,11 +714,11 @@ function renderDetail() {
 
   if (!id || !product) {
     setStatus("商品が見つかりませんでした。");
-    detail.innerHTML = `<section class="detail-panel"><h2>商品が見つかりませんでした。</h2><p>商品一覧から選び直してください。</p><p><a class="action-link" href="/">Storeへ戻る</a></p></section>`;
+    detail.innerHTML = `<section class="detail-panel"><h1>商品が見つかりませんでした。</h1><p>商品一覧から選び直してください。</p><p><a class="action-link" href="/">Storeへ戻る</a></p></section>`;
     return;
   }
 
-  document.title = `${text(product.title)} | DAKE Store`;
+  document.title = `${text(product.title)}（${yen(product.price)}） | DAKE Store`;
   const action = purchaseAction(product);
   const detailLink = detailAction(product);
   const tags = tagList(product.tags);
@@ -733,16 +733,13 @@ function renderDetail() {
         <span class="pill">${escapeHtml(text(product.category, "カテゴリ未設定"))}</span>
         ${version}
       </div>
-      <h2>${escapeHtml(text(product.title, "商品名未設定"))}</h2>
+      <h1>${escapeHtml(text(product.title, "商品名未設定"))}</h1>
       <p class="detail-catch">${escapeHtml(text(product.catch || product.description, "DAKEの商品です。"))}</p>
       <div class="price">${escapeHtml(yen(product.price))}</div>
       ${tags}
       ${freeMergeNotice(product)}
       <div class="detail-actions">${detailLink}${action}</div>
       ${deliveryNotice(product)}
-      ${trustChecklistBox(product)}
-      ${containingPacksSection(product)}
-      ${shimarisuScreensSection(product)}
       <div class="detail-copy">
         <h3>説明</h3>
         <p>${formatMultiline(product.description, "DAKEの商品です。")}</p>
@@ -750,6 +747,9 @@ function renderDetail() {
         <h3>注意事項</h3>
         <p>${formatMultiline(disclaimer)}</p>
       </div>
+      ${trustChecklistBox(product)}
+      ${containingPacksSection(product)}
+      ${shimarisuScreensSection(product)}
     </section>
   `;
   setStatus("商品詳細を表示しています。");

@@ -157,13 +157,15 @@ test("unknown, discontinued, and manual-delivery items are rejected", async () =
   }
 });
 
-test("all 50 catalog products and archived SHIMARISU_Pack (51 entries total) are allowlisted for private R2 delivery", async () => {
+test("all 50 catalog products, archived SHIMARISU_Pack, and dake_notion_card_9800 (52 entries total) are allowlisted for private R2 delivery", async () => {
   const catalog = JSON.parse(
     await readFile(new URL("../public/assets/data/store_products.generated.json", import.meta.url), "utf8"),
   );
-  assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 51);
+  assert.equal(Object.keys(DESKTOP_DELIVERIES).length, 52);
   assert.equal(catalog.items.length, 50);
   assert.ok(DESKTOP_DELIVERIES.SHIMARISU_Pack);
+  assert.equal(DESKTOP_DELIVERIES.dake_notion_card_9800.objectKey, "notion/dake_notion_card_9800/current.zip");
+  assert.equal(DESKTOP_DELIVERIES.dake_notion_card_9800.deliveryKind, "notion_template_zip");
   for (const item of catalog.items) {
     const entry = DESKTOP_DELIVERIES[item.id];
     assert.ok(entry, `Missing DESKTOP_DELIVERIES entry for ${item.id}`);

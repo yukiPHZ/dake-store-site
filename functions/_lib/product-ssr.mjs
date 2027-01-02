@@ -62,7 +62,7 @@ const resolveDetailUrl = (product, appsData) => {
   return hit?.detail_url || "";
 };
 
-export function renderProductPageHtml(templateHtml, productId, productsData, appsData = { apps: [] }) {
+export function renderProductPage(templateHtml, productId, productsData, appsData = { apps: [] }) {
   const items = Array.isArray(productsData?.items) ? productsData.items.filter(isPublicProduct) : [];
   const id = typeof productId === "string" ? productId.trim() : "";
   const product = id
@@ -81,14 +81,17 @@ export function renderProductPageHtml(templateHtml, productId, productsData, app
       `<meta property="og:image" content="${escapeHtml(DEFAULT_OG_IMAGE)}">`,
       `<meta name="twitter:card" content="summary_large_image">`,
     ].join("\n    ");
-    const noscript = `<noscript><section class="detail-panel"><h2>${escapeHtml(disc.title)}（販売終了）</h2><p>${escapeHtml(disc.note)}</p><p><a href="/product/?id=${encodeURIComponent(disc.successorId)}">${escapeHtml(disc.successorTitle)} を見る</a></p></section></noscript>`;
-    return templateHtml
-      .replace(/<title>[\s\S]*?<\/title>/i, `<title>販売終了: ${escapeHtml(disc.title)} | DAKE Store</title>`)
-      .replace("</head>", `    ${meta}\n  </head>`)
-      .replace(
-        '<article id="product-detail" class="product-detail"></article>',
-        `<article id="product-detail" class="product-detail">${noscript}</article>`,
-      );
+    const noscript = `<noscript><section class="detail-panel"><h1>${escapeHtml(disc.title)}（販売終了）</h1><p>${escapeHtml(disc.note)}</p><p><a href="/product/?id=${encodeURIComponent(disc.successorId)}">${escapeHtml(disc.successorTitle)} を見る</a></p></section></noscript>`;
+    return {
+      status: 200,
+      html: templateHtml
+        .replace(/<title>[\s\S]*?<\/title>/i, `<title>販売終了: ${escapeHtml(disc.title)} | DAKE Store</title>`)
+        .replace("</head>", `    ${meta}\n  </head>`)
+        .replace(
+          '<article id="product-detail" class="product-detail"></article>',
+          `<article id="product-detail" class="product-detail">${noscript}</article>`,
+        ),
+    };
   }
 
   if (!product) {
@@ -98,18 +101,22 @@ export function renderProductPageHtml(templateHtml, productId, productsData, app
       `<meta name="description" content="${escapeHtml(fallbackDesc)}">`,
       `<meta property="og:type" content="website">`,
       `<meta property="og:site_name" content="DAKE Store">`,
-      `<meta property="og:title" content="商品詳細 | DAKE Store">`,
+      `<meta property="og:title" content="商品が見つかりません | DAKE Store">`,
       `<meta property="og:description" content="${escapeHtml(fallbackDesc)}">`,
       `<meta property="og:image" content="${escapeHtml(DEFAULT_OG_IMAGE)}">`,
       `<meta name="twitter:card" content="summary_large_image">`,
     ].join("\n    ");
-    const noscript = `<noscript><section class="detail-panel"><h2>DAKE Store 商品詳細</h2><p>${escapeHtml(fallbackDesc)}</p><p><a href="/">Store一覧へ戻る</a></p></section></noscript>`;
-    return templateHtml
-      .replace("</head>", `    ${meta}\n  </head>`)
-      .replace(
-        '<article id="product-detail" class="product-detail"></article>',
-        `<article id="product-detail" class="product-detail">${noscript}</article>`,
-      );
+    const noscript = `<noscript><section class="detail-panel"><h1>商品が見つかりませんでした</h1><p>${escapeHtml(fallbackDesc)}</p><p><a href="/">Store一覧へ戻る</a></p></section></noscript>`;
+    return {
+      status: 404,
+      html: templateHtml
+        .replace(/<title>[\s\S]*?<\/title>/i, `<title>商品が見つかりません | DAKE Store</title>`)
+        .replace("</head>", `    ${meta}\n  </head>`)
+        .replace(
+          '<article id="product-detail" class="product-detail"></article>',
+          `<article id="product-detail" class="product-detail">${noscript}</article>`,
+        ),
+    };
   }
 
   const priceNum = Number(product.price);
@@ -118,34 +125,57 @@ export function renderProductPageHtml(templateHtml, productId, productsData, app
   const description = String(product.catch || product.description || "DAKE Storeの買い切り実務アプリです。").replace(/\s+/g, " ").trim();
   const canonicalUrl = `${STORE_ORIGIN}/product/?id=${encodeURIComponent(product.id)}`;
   const ogImage = absoluteImageUrl(product);
-  const os = product.id === "SHIMARISU_v2" ? "Windows 11" : "Windows";
+  const isNotionTemplate = product.delivery_kind === "notion_template_zip" || product.type === "notion_template";
+  const os = isNotionTemplate ? "Web, iOS, Android (Notion)" : product.id === "SHIMARISU_v2" ? "Windows 11" : "Windows";
   const detailUrl = resolveDetailUrl(product, appsData);
+  // Apply noindex ONLY to products that already have a dedicated official intro page.
+  // Store-exclusive products (e.g. DAKE_Pack_Document, DAKE_Pack_Mail) stay indexable.
+  const robotsMeta = detailUrl ? [`<meta name="robots" content="noindex,follow">`] : [];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: product.title,
-    operatingSystem: os,
-    applicationCategory: "BusinessApplication",
-    description,
-    url: canonicalUrl,
-    image: ogImage,
-    offers: {
-      "@type": "Offer",
-      price: Number.isFinite(priceNum) ? String(priceNum) : undefined,
-      priceCurrency: "JPY",
-      availability: "https://schema.org/InStock",
-      url: canonicalUrl,
-    },
-    creator: {
-      "@type": "Person",
-      "@id": "https://yukihikokikuta.com/#person",
-      name: "菊田 幸彦",
-      url: "https://yukihikokikuta.com/",
-    },
-  };
+  const jsonLd = isNotionTemplate
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.title,
+        category: "Notion Template",
+        description,
+        url: canonicalUrl,
+        image: ogImage,
+        offers: {
+          "@type": "Offer",
+          price: Number.isFinite(priceNum) ? String(priceNum) : undefined,
+          priceCurrency: "JPY",
+          availability: "https://schema.org/InStock",
+          url: canonicalUrl,
+        },
+        brand: { "@type": "Brand", name: "DAKE" },
+      }
+    : {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: product.title,
+        operatingSystem: os,
+        applicationCategory: "BusinessApplication",
+        description,
+        url: canonicalUrl,
+        image: ogImage,
+        offers: {
+          "@type": "Offer",
+          price: Number.isFinite(priceNum) ? String(priceNum) : undefined,
+          priceCurrency: "JPY",
+          availability: "https://schema.org/InStock",
+          url: canonicalUrl,
+        },
+        creator: {
+          "@type": "Person",
+          "@id": "https://yukihikokikuta.com/#person",
+          name: "菊田 幸彦",
+          url: "https://yukihikokikuta.com/",
+        },
+      };
 
   const meta = [
+    ...robotsMeta,
     `<meta name="description" content="${escapeHtml(description)}">`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">`,
     `<meta property="og:type" content="product">`,
@@ -164,13 +194,20 @@ export function renderProductPageHtml(templateHtml, productId, productsData, app
   const detailAnchor = detailUrl
     ? ` <a href="${escapeHtml(detailUrl)}">詳しい使い方を見る</a>`
     : "";
-  const noscript = `<noscript><section class="detail-panel"><h2>${escapeHtml(product.title)}</h2><p>${escapeHtml(description)}</p><p>税込価格：${escapeHtml(priceLabel)}（買い切り）／カテゴリ：${escapeHtml(product.category || "実務")}／対応環境：${escapeHtml(os)}</p><p>JavaScriptを有効にするとStripe購入ボタンが表示されます。${detailAnchor}</p></section></noscript>`;
+  const noscript = `<noscript><section class="detail-panel"><h1>${escapeHtml(product.title)}</h1><p>${escapeHtml(description)}</p><p>税込価格：${escapeHtml(priceLabel)}（買い切り）／カテゴリ：${escapeHtml(product.category || "実務")}／対応環境：${escapeHtml(os)}</p><p>JavaScriptを有効にするとStripe購入ボタンが表示されます。${detailAnchor}</p></section></noscript>`;
 
-  return templateHtml
-    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`)
-    .replace("</head>", `    ${meta}\n  </head>`)
-    .replace(
-      '<article id="product-detail" class="product-detail"></article>',
-      `<article id="product-detail" class="product-detail">${noscript}</article>`,
-    );
+  return {
+    status: 200,
+    html: templateHtml
+      .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`)
+      .replace("</head>", `    ${meta}\n  </head>`)
+      .replace(
+        '<article id="product-detail" class="product-detail"></article>',
+        `<article id="product-detail" class="product-detail">${noscript}</article>`,
+      ),
+  };
+}
+
+export function renderProductPageHtml(templateHtml, productId, productsData, appsData = { apps: [] }) {
+  return renderProductPage(templateHtml, productId, productsData, appsData).html;
 }

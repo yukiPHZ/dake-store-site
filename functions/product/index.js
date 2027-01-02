@@ -1,4 +1,4 @@
-import { renderProductPageHtml } from "../_lib/product-ssr.mjs";
+import { renderProductPage } from "../_lib/product-ssr.mjs";
 
 export const onRequestGet = async ({ request, env }) => {
   const url = new URL(request.url);
@@ -16,12 +16,12 @@ export const onRequestGet = async ({ request, env }) => {
     const templateHtml = await templateRes.text();
     const productsData = productsRes.ok ? await productsRes.json() : { items: [] };
     const appsData = appsRes.ok ? await appsRes.json() : { apps: [] };
-    const html = renderProductPageHtml(templateHtml, productId, productsData, appsData);
+    const { html, status } = renderProductPage(templateHtml, productId, productsData, appsData);
     return new Response(html, {
-      status: 200,
+      status,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=300",
+        "Cache-Control": status === 404 ? "no-store" : "public, max-age=300",
       },
     });
   } catch (_error) {

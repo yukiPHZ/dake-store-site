@@ -2005,7 +2005,7 @@
       "id": "SHIMARISU_v2",
       "type": "shimarisu_pack",
       "source_repo": "SHIMARISU",
-      "source_original": "C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL_v2.md",
+      "source_original": "SHIMARISU/ORIGINAL_v2.md",
       "title": "しまりすくん v2.0",
       "short_title": "しまりすくん v2.0",
       "version": "2.0.0",
@@ -2122,7 +2122,7 @@
       "reason": "status=discontinued"
     },
     {
-      "source_original": "C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL.md",
+      "source_original": "SHIMARISU/ORIGINAL.md",
       "reason": "status=discontinued"
     }
   ]

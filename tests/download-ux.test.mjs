@@ -96,3 +96,14 @@ test("separate tab without session_id shows error safely and failed session clea
   assert.equal(failed.nodes["#download-error"].hidden, false);
   assert.equal(expiredStore.size, 0);
 });
+
+test("notion_template_zip shows Notion duplication guidance without SmartScreen copy", async () => {
+  const payload = { itemId: "dake_notion_card_9800", title: "DAKE名刺管理 for Notion（テンプレート単体）", fileName: "dake_notion_card_9800.zip", deliveryKind: "notion_template_zip" };
+  const res = await runDownload({ search: "?session_id=cs_live_notion9800", sessionStore: new Map(), statusPayload: payload });
+  assert.equal(res.nodes["#download-ready"].hidden, false);
+  assert.match(res.nodes["#download-steps"].innerHTML, /Notion複製リンク/);
+  assert.match(res.nodes["#download-steps"].innerHTML, /自動OCR機能は含まれません/);
+  assert.doesNotMatch(res.nodes["#download-steps"].innerHTML, /SmartScreen/);
+  assert.match(res.nodes["#download-next-steps"].innerHTML, /dakeapp\.com\/update\//);
+  assert.match(res.nodes["#download-next-steps"].innerHTML, /contact@peakheadz\.com/);
+});
