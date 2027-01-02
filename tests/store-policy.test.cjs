@@ -9,10 +9,13 @@ const {
   includedItemsSection,
   productCard,
   findProduct,
+  findAppForProduct,
+  detailAction,
   trustChecklistBox,
   discontinuedDetailHtml,
 } = require("../public/assets/js/store.js");
 const generated = require("../public/assets/data/store_products.generated.json");
+const appsGenerated = require("../public/assets/data/apps.generated.json");
 
 const stripeReady = {
   id: "stripe-ready",
@@ -148,5 +151,29 @@ assert.match(pdfMerge.description, /無料配布版と同一機能/);
 const batchPdf = generated.items.find((item) => item.id === "DAKE_Image_BatchPDF");
 assert.ok(batchPdf);
 assert.equal(batchPdf.status, "available");
+
+// Verify all 50 catalog products have non-empty tags for search/filtering.
+for (const item of generated.items) {
+  assert.ok(
+    Array.isArray(item.tags) && item.tags.length > 0,
+    `Product is missing tags: ${item.id}`,
+  );
+}
+
+// Verify all selling type=app products resolve a Detail link via apps.generated.json.
+state.apps = appsGenerated.apps;
+const sellingAppItems = publicGeneratedItems.filter((item) => item.type === "app");
+for (const item of sellingAppItems) {
+  const matchedApp = findAppForProduct(item);
+  assert.ok(matchedApp && matchedApp.detail_url, `Missing Detail link mapping in apps.generated.json for ${item.id}`);
+  assert.match(matchedApp.detail_url, /^https:\/\/dakeapp\.com\/apps\/[^/]+\/$/, `Invalid detail_url for ${item.id}: ${matchedApp.detail_url}`);
+  assert.match(detailAction(item), /href="https:\/\/dakeapp\.com\/apps\/[^/]+\/"/, `detailAction missing href for ${item.id}`);
+}
+for (const criticalId of ["dake_mail_attachmentextract", "DAKE_Image_BatchPDF"]) {
+  const item = generated.items.find((entry) => entry.id === criticalId);
+  assert.ok(item, `Critical product missing: ${criticalId}`);
+  const matchedApp = findAppForProduct(item);
+  assert.ok(matchedApp && matchedApp.detail_url, `Critical product missing Detail link: ${criticalId}`);
+}
 
 console.log("store-policy=passed");

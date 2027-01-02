@@ -701,6 +701,8 @@ if (typeof module !== "undefined" && module.exports) {
     includedItemsSection,
     productCard,
     findProduct,
+    findAppForProduct,
+    detailAction,
     packsContainingProduct,
     trustChecklistBox,
     discontinuedDetailHtml,

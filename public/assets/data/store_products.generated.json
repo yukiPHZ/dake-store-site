@@ -763,7 +763,7 @@
       "currency": "JPY",
       "status": "available",
       "category": "メール",
-      "tags": [],
+      "tags": ["メール", "Outlook", "添付", "PDF", "Windows", "実務", "ツール", "仕事効率化", "軽量", "シンプル"],
       "image": "https://dakeapp.com/assets/images/apps/mail-attachment-extract/screenshot-01.webp",
       "thumbnail": "https://dakeapp.com/assets/images/apps/mail-attachment-extract/screenshot-01.webp",
       "download_type": null,
